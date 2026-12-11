@@ -1,7 +1,16 @@
+/**
+ * Projects shown in the "Work" section.
+ * Order matters: the first ones are shown first.
+ *
+ * Fields:
+ *  name, description (use \n for line breaks), stack (array), img (url or /img/...),
+ *  demo / repo (url or null), featured (true → large card)
+ */
 const projects = [
   {
     name: "Greenbox",
-    img: "https://cdn.sanity.io/images/boc3ustf/production/2bbd267fe11faa53db818b677c0d5e8f02336d0d-2742x1628.png?w=400",
+    featured: true,
+    img: "https://cdn.sanity.io/images/boc3ustf/production/2bbd267fe11faa53db818b677c0d5e8f02336d0d-2742x1628.png?w=1000&auto=format",
 
     demo: "https://greenbox-v3.netlify.app/",
     stack: ["GSAP", "JavaScript", "Sass"],
@@ -10,7 +19,8 @@ const projects = [
 
   {
     name: "Nextbnb",
-    img: "https://cdn.sanity.io/images/boc3ustf/production/f0b92e2037b06a0caf4b4dd921cb9780e8acec14-1650x1108.png?w=400",
+    featured: true,
+    img: "https://cdn.sanity.io/images/boc3ustf/production/f0b92e2037b06a0caf4b4dd921cb9780e8acec14-1650x1108.png?w=1000&auto=format",
     repo: "https://github.com/lucasmmaidana/nextbnb",
     demo: "https://nextbnb-pi.vercel.app/",
     stack: ["Next.js", "MongoDB", "Sass"],
@@ -19,7 +29,7 @@ const projects = [
 
   {
     name: "Guess the song",
-    img: "https://cdn.sanity.io/images/boc3ustf/production/718172f542a9427772a0afd10b9f3be523b90f57-1920x1080.png?w=400",
+    img: "https://cdn.sanity.io/images/boc3ustf/production/718172f542a9427772a0afd10b9f3be523b90f57-1920x1080.png?w=1000&auto=format",
     repo: "https://github.com/lucasmmaidana/taylor-guess-the-song",
     demo: "https://guessthesongtaylorswift.netlify.app/",
     stack: ["React", "SCSS", "Figma"],
@@ -27,7 +37,7 @@ const projects = [
   },
   {
     name: "Supermarket list",
-    img: "https://cdn.sanity.io/images/boc3ustf/production/689d06e0a6f8595031bc446567336152b610832f-1682x928.png?w=400",
+    img: "https://cdn.sanity.io/images/boc3ustf/production/689d06e0a6f8595031bc446567336152b610832f-1682x928.png?w=1000&auto=format",
     repo: "https://github.com/lucasmmaidana/tradehelm-challenge",
     demo: "https://tradehelm-challenge-zeta.vercel.app/",
     stack: ["React", "TypeScript", "CSS modules"],
@@ -85,7 +95,7 @@ const projects = [
   {
     name: "Fantasmas",
     img: "https://www.notion.so/image/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2Fd7a30fbe-6736-477d-98a7-41143611e5e8%2FCaptura_de_pantalla_2020-08-04_-_12.24.41.png?table=block&id=de334ce9-076b-43ae-a4aa-e8c248caa00b&width=2790&userId=4bb9f704-7013-46e4-a417-bae0aa696d45&cache=v2",
-    repo: "view-source:https://jumpers-game.blogspot.com/",
+    repo: null,
     demo: "https://jumpers-game.blogspot.com/",
     stack: ["HTML", "CSS", "jQuery"],
     description: "Game with CSS animations.",
