@@ -8,6 +8,17 @@
  */
 const projects = [
   {
+    name: "Corrientes Teatral",
+    featured: true,
+    img: "/img/projects/corrientes-teatral.jpg",
+    demo: "https://corrientesteatral.com.ar/",
+    repo: null,
+    stack: ["Next.js", "TypeScript", "Prisma", "Tailwind", "AI"],
+    description:
+      "The theatre listings of Corrientes, Argentina, in one place. Designed, built and run end to end: scrapers that collect shows from every venue, a form for companies to submit their own, search and filters, venues map, saved shows, push notifications and a Telegram channel with the weekend picks.",
+  },
+
+  {
     name: "Greenbox",
     featured: true,
     img: "https://cdn.sanity.io/images/boc3ustf/production/2bbd267fe11faa53db818b677c0d5e8f02336d0d-2742x1628.png?w=1000&auto=format",
@@ -19,7 +30,6 @@ const projects = [
 
   {
     name: "Nextbnb",
-    featured: true,
     img: "https://cdn.sanity.io/images/boc3ustf/production/f0b92e2037b06a0caf4b4dd921cb9780e8acec14-1650x1108.png?w=1000&auto=format",
     repo: "https://github.com/lucasmmaidana/nextbnb",
     demo: "https://nextbnb-pi.vercel.app/",

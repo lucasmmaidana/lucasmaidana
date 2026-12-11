@@ -1,7 +1,7 @@
 import projects from "./projects.js"
 import experience from "./experience.js"
 
-const INITIAL_PROJECTS = 6
+const INITIAL_PROJECTS = 5
 
 const $ = (sel, root = document) => root.querySelector(sel)
 const escape = (str = "") => String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c])
