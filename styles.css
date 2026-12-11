@@ -215,10 +215,20 @@ p {
   position: sticky;
   top: 0;
   z-index: 50;
-  transition: background-color 0.3s, border-color 0.3s, backdrop-filter 0.3s;
-  border-bottom: 1px solid transparent;
 }
-.site-header.is-scrolled {
+/* The frosted background lives on a pseudo-element: a backdrop-filter on the
+   header itself would become the containing block of the fixed mobile nav and
+   pull it from the bottom of the screen up into the header. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.3s, border-color 0.3s, backdrop-filter 0.3s;
+  pointer-events: none;
+}
+.site-header.is-scrolled::before {
   background: color-mix(in srgb, var(--bg) 75%, transparent);
   backdrop-filter: blur(14px) saturate(1.4);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
