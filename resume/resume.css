@@ -17,7 +17,7 @@ html {
 }
 body {
   margin: 0;
-  font: 400 8.9pt/1.42 "Inter", system-ui, sans-serif;
+  font: 400 8.9pt/1.42 "Schibsted Grotesk", system-ui, sans-serif;
   color: var(--ink);
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
@@ -54,7 +54,7 @@ h1 {
 }
 .role {
   margin: 2mm 0 0;
-  font: 600 11pt/1.3 "Inter", sans-serif;
+  font: 600 11pt/1.3 "Schibsted Grotesk", sans-serif;
   color: var(--accent);
 }
 .where {
@@ -88,7 +88,7 @@ aside h2:first-child {
 }
 .job h3 {
   margin: 0;
-  font: 700 10.4pt/1.25 "Inter", sans-serif;
+  font: 700 10.4pt/1.25 "Schibsted Grotesk", sans-serif;
 }
 .job h3 span {
   font-weight: 500;
@@ -186,7 +186,7 @@ aside li {
   align-items: center;
   max-width: 210mm;
   margin: 20px auto 0;
-  font: 500 13px/1 "Inter", sans-serif;
+  font: 500 13px/1 "Schibsted Grotesk", sans-serif;
 }
 .toolbar span {
   display: flex;
