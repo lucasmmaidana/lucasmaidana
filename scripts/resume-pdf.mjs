@@ -1,5 +1,5 @@
 /**
- * Regenerates the résumé PDFs from resume/index.html (EN) and resume/es.html (ES).
+ * Regenerates the resume PDFs from resume/index.html (EN) and resume/es.html (ES).
  * Needs Playwright:  npm i -g playwright && npx playwright install chromium
  *
  *   node scripts/resume-pdf.mjs
