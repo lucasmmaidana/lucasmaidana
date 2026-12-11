@@ -72,14 +72,6 @@ const projects = [
     description: "React app from the 'Advance React' Scrimba.com course.\n Context, Hooks, Router, PropTypes, Custom Hooks.",
   },
   {
-    name: "Tienda Split",
-    img: null,
-    repo: "https://github.com/lucasmmaidana/Tienda-Split",
-    demo: "https://tienda-split.vercel.app/",
-    stack: ["HTML", "SCSS", "JavaScript"],
-    description: "Ecommerce with WhatsApp integration.",
-  },
-  {
     name: "SIMGRAF-IO",
     img: "/img/projects/simgraf-io.webp",
     repo: "https://github.com/lucasmmaidana/SIMGRAF-IO-Simplex/",
@@ -94,14 +86,6 @@ const projects = [
     demo: "https://kids-dashboard.netlify.app/",
     stack: ["HTML", "CSS", "JavaScript"],
     description: "Tasks App dashboard UI",
-  },
-  {
-    name: "Skinland E-Commerce",
-    img: null,
-    repo: null,
-    demo: "https://www.notion.so/lucasmaidana/Skinland-E-Commerce-68df06ac32a34ffcba0d6ed0de460d41",
-    stack: ["WordPress", "PHP", "CSS"],
-    description: "WooCommerce site with custom theme and Mercado Pago integration.",
   },
   {
     name: "New client form",
