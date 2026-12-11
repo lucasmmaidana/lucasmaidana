@@ -1,54 +1,99 @@
 import projects from "./projects.js"
+import { escape, placeholder, projectCard, filterTags } from "./render.js"
 
-const projectsDiv = document.getElementById("projects-list")
+const INITIAL_PROJECTS = 5
 
-const loadMoreButton = document.getElementById("loadMoreProjects")
+const $ = (sel, root = document) => root.querySelector(sel)
+const root = document.documentElement
 
-let projectsToShow = projects.slice(0, 4)
+/* ---------- Theme ---------- */
+$(".theme-toggle").addEventListener("click", () => {
+  const current = root.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
+  const next = current === "light" ? "dark" : "light"
+  root.dataset.theme = next
+  try {
+    localStorage.setItem("theme", next)
+  } catch (e) {}
+})
 
-function loadProjects() {
-  let html = ""
+/* ---------- Projects ----------
+   The full list is prerendered in index.html (good for SEO and no-JS).
+   Here we only add filtering and the "show all" behaviour. */
+const projectsEl = $("#projects-list")
+const filtersEl = $(".filters")
+const loadMoreButton = $("#loadMoreProjects")
+let activeFilter = "All"
+let showAll = false
 
-  projectsToShow.forEach((project) => {
-    let stack = ""
-    project.stack.forEach((tech) => {
-      stack += `<span>${tech}</span> `
-    })
-
-    html += `
-        <article class="project">        
-          <div>
-            <div class="project__img">
-             <a href="${project.demo && project.demo}">
-              <img loading="lazy" src="${project.img}" alt="${project.name}">
-             </a>
-            </div>
-            <div class="project__info">
-                  <h3>${project.name}</h3>
-                  <div class="project__stack">
-                  ${stack}
-                  </div>
-                  <p class="project__description">${project.description.replace(
-                    /(?:\r\n|\r|\n)/g,
-                    "<br>"
-                  )}</p>
-              </div>
-          </div>
-          <div class="project__links">
-              ${project.demo ? `<a href="${project.demo}">Demo</a>` : ""}
-              ${project.repo ? `<a href="${project.repo}">Code</a>` : ""}
-          </div>
-        </article>
-    `
-  })
-
-  projectsDiv.innerHTML = html
+function renderProjects() {
+  const filtered = activeFilter === "All" ? projects : projects.filter((p) => p.stack.includes(activeFilter))
+  const visible = showAll || activeFilter !== "All" ? filtered : filtered.slice(0, INITIAL_PROJECTS)
+  projectsEl.innerHTML = visible.map(projectCard).join("")
+  loadMoreButton.hidden = visible.length >= filtered.length
+  watchImages()
 }
 
-loadProjects()
+function renderFilters() {
+  filtersEl.innerHTML = ["All", ...filterTags(projects)].map((t) => `<button type="button" aria-pressed="${t === activeFilter}">${escape(t)}</button>`).join("")
+}
+
+function watchImages() {
+  projectsEl.querySelectorAll("img").forEach((img) => {
+    const fallback = () => (img.src = placeholder(img.dataset.name))
+    if (img.complete && img.naturalWidth === 0 && img.src) fallback()
+    else img.addEventListener("error", fallback, { once: true })
+  })
+}
+
+filtersEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("button")
+  if (!btn) return
+  activeFilter = btn.textContent
+  renderFilters()
+  renderProjects()
+})
 
 loadMoreButton.addEventListener("click", () => {
-  projectsToShow = projects
-  loadProjects()
-  loadMoreButton.style = "display:none"
+  showAll = true
+  renderProjects()
 })
+
+renderFilters()
+renderProjects()
+
+/* ---------- Reveal on scroll ---------- */
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches
+if (!reduceMotion && "IntersectionObserver" in window) {
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible")
+          io.unobserve(entry.target)
+        }
+      }),
+    { threshold: 0.12 }
+  )
+  const targets = document.querySelectorAll(".reveal")
+  // only hide what is below the fold, so nothing visible "flashes"
+  targets.forEach((el) => {
+    if (el.getBoundingClientRect().top > innerHeight) el.classList.add("reveal--pending")
+    io.observe(el)
+  })
+}
+
+/* ---------- Header state ---------- */
+const header = $(".site-header")
+const onScroll = () => header.classList.toggle("is-scrolled", scrollY > 10)
+addEventListener("scroll", onScroll, { passive: true })
+onScroll()
+
+/* ---------- Outbound link tracking ---------- */
+document.addEventListener("click", (e) => {
+  const link = e.target.closest("a[href^='http']")
+  if (link && typeof gtag === "function") {
+    gtag("event", "click", { event_category: "outbound", event_label: link.href, transport_type: "beacon" })
+  }
+})
+
+$("#year").textContent = new Date().getFullYear()
