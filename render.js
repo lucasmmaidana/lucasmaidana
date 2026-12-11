@@ -23,8 +23,8 @@ export function projectCard(project) {
         <p class="project__description">${escape(project.description).replace(/\n/g, "<br>")}</p>
         <ul class="tags" aria-label="Stack">${project.stack.map((t) => `<li>${escape(t)}</li>`).join("")}</ul>
         <div class="project__links">
-          ${project.demo ? `<a href="${escape(project.demo)}">Live<span class="sr-only"> site of ${escape(project.name)}</span> <span aria-hidden="true">↗</span></a>` : ""}
-          ${project.repo ? `<a href="${escape(project.repo)}">Code<span class="sr-only"> of ${escape(project.name)}</span> <span aria-hidden="true">↗</span></a>` : ""}
+          ${project.demo ? `<a href="${escape(project.demo)}">Visit site<span class="sr-only">: ${escape(project.name)}</span></a>` : ""}
+          ${project.repo ? `<a href="${escape(project.repo)}">Source code<span class="sr-only">: ${escape(project.name)}</span></a>` : ""}
         </div>
       </div>
     </article>`
