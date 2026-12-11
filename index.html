@@ -2,22 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Lucas Maidana | Frontend Engineer</title>
-    <meta name="description" content="Frontend engineer from Argentina building design systems, accessible interfaces and fast web apps with React, TypeScript and Web Components." />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
-    <meta content="#0b1514" name="theme-color" media="(prefers-color-scheme: dark)" />
-    <meta content="#f6f7f4" name="theme-color" media="(prefers-color-scheme: light)" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href="https://www.lucasmaidana.me/" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
+    <title>Lucas Maidana — Frontend Engineer | React, Next.js &amp; Design Systems</title>
+    <meta
+      name="description"
+      content="Lucas Maidana is a frontend engineer from Argentina with 5+ years building design systems, Next.js apps and accessible UIs for Autodesk, LATAM Airlines and Lyric."
     />
-    <link rel="stylesheet" href="styles.css" />
+    <meta name="author" content="Lucas Maidana" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://www.lucasmaidana.me/" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0b1514" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f7f4" media="(prefers-color-scheme: light)" />
+
+    <!-- Theme before first paint (avoids a flash) -->
     <script>
       try {
         const t = localStorage.getItem("theme")
@@ -25,29 +23,84 @@
       } catch (e) {}
     </script>
 
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.lucasmaidana.me/" />
-    <meta property="og:title" content="Lucas Maidana | Frontend Engineer" />
-    <meta property="og:description" content="Design systems, accessible interfaces and fast web apps." />
-    <meta property="og:image" content="https://www.lucasmaidana.me/socialcover.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Lucas Maidana | Frontend Engineer" />
-    <meta name="twitter:description" content="Design systems, accessible interfaces and fast web apps." />
-    <meta name="twitter:image" content="https://www.lucasmaidana.me/socialcover.png" />
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="preload" as="image" href="/img/lucas-memoji.webp" type="image/webp" fetchpriority="high" />
+    <link rel="modulepreload" href="/index.js" />
 
+    <!-- Icons -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Social -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Lucas Maidana" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://www.lucasmaidana.me/" />
+    <meta property="og:title" content="Lucas Maidana — Frontend Engineer" />
+    <meta property="og:description" content="Design systems, Next.js apps and accessible interfaces. 5+ years with React and TypeScript." />
+    <meta property="og:image" content="https://www.lucasmaidana.me/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Lucas Maidana, Frontend Engineer. React, Next.js, TypeScript." />
+    <meta property="profile:first_name" content="Lucas" />
+    <meta property="profile:last_name" content="Maidana" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@lucasmmaidana" />
+    <meta name="twitter:title" content="Lucas Maidana — Frontend Engineer" />
+    <meta name="twitter:description" content="Design systems, Next.js apps and accessible interfaces. 5+ years with React and TypeScript." />
+    <meta name="twitter:image" content="https://www.lucasmaidana.me/og-image.jpg" />
+
+    <!-- Structured data -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Lucas Maidana",
-        "jobTitle": "Frontend Engineer",
-        "url": "https://www.lucasmaidana.me/",
-        "address": { "@type": "PostalAddress", "addressLocality": "Corrientes", "addressCountry": "AR" },
-        "sameAs": ["https://www.linkedin.com/in/lucasmaidana/", "https://github.com/lucasmmaidana", "https://codepen.io/LucasMaidana"]
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://www.lucasmaidana.me/#person",
+            "name": "Lucas Maidana",
+            "givenName": "Lucas",
+            "familyName": "Maidana",
+            "jobTitle": "Frontend Engineer",
+            "description": "Frontend engineer specialized in design systems, Next.js and web accessibility.",
+            "url": "https://www.lucasmaidana.me/",
+            "image": "https://www.lucasmaidana.me/img/lucas-memoji.png",
+            "worksFor": { "@type": "Organization", "name": "Forte Group" },
+            "alumniOf": { "@type": "CollegeOrUniversity", "name": "Universidad Tecnológica Nacional, Facultad Regional Resistencia" },
+            "address": { "@type": "PostalAddress", "addressLocality": "Corrientes", "addressRegion": "Corrientes", "addressCountry": "AR" },
+            "knowsLanguage": ["es", "en", "de"],
+            "knowsAbout": ["React", "Next.js", "TypeScript", "Design Systems", "Web Accessibility", "WCAG", "React Native", "Web Components", "Tailwind CSS", "Storybook"],
+            "sameAs": ["https://www.linkedin.com/in/lucasmaidana/", "https://github.com/lucasmmaidana", "https://codepen.io/LucasMaidana", "https://x.com/lucasmmaidana", "https://sinlevantar.blogspot.com/"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.lucasmaidana.me/#website",
+            "url": "https://www.lucasmaidana.me/",
+            "name": "Lucas Maidana",
+            "inLanguage": "en",
+            "author": { "@id": "https://www.lucasmaidana.me/#person" }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://www.lucasmaidana.me/#profile",
+            "url": "https://www.lucasmaidana.me/",
+            "name": "Lucas Maidana — Frontend Engineer",
+            "isPartOf": { "@id": "https://www.lucasmaidana.me/#website" },
+            "mainEntity": { "@id": "https://www.lucasmaidana.me/#person" }
+          }
+        ]
       }
     </script>
 
-    <!-- Google Analytics -->
+    <!-- Google Analytics (loaded without blocking rendering) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-8P429N2KL8"></script>
     <script>
       window.dataLayer = window.dataLayer || []
@@ -104,7 +157,7 @@
             </div>
             <ul class="socials reveal" aria-label="Find me online">
               <li>
-                <a href="https://www.linkedin.com/in/lucasmaidana/" aria-label="LinkedIn">
+                <a rel="me" href="https://www.linkedin.com/in/lucasmaidana/" aria-label="LinkedIn">
                   <svg viewBox="0 0 448 512" aria-hidden="true">
                     <path
                       d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"
@@ -113,7 +166,7 @@
                 </a>
               </li>
               <li>
-                <a href="https://github.com/lucasmmaidana" aria-label="GitHub">
+                <a rel="me" href="https://github.com/lucasmmaidana" aria-label="GitHub">
                   <svg viewBox="0 0 16 16" aria-hidden="true">
                     <path
                       d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
@@ -122,7 +175,7 @@
                 </a>
               </li>
               <li>
-                <a href="https://codepen.io/LucasMaidana" aria-label="CodePen">
+                <a rel="me" href="https://codepen.io/LucasMaidana" aria-label="CodePen">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path
                       d="M18.144 13.067v-2.134L16.55 12zm1.276 1.194a.628.628 0 01-.006.083l-.005.028-.011.053-.01.031a.443.443 0 01-.017.047l-.014.03a.78.78 0 01-.021.043l-.019.03a.57.57 0 01-.08.1l-.026.025a.602.602 0 01-.036.03l-.029.022-.01.008-6.782 4.522a.637.637 0 01-.708 0L4.864 14.79l-.01-.008a.599.599 0 01-.065-.052l-.026-.025-.032-.034-.021-.028a.588.588 0 01-.067-.11l-.014-.031a.644.644 0 01-.017-.047l-.01-.03c-.004-.018-.008-.036-.01-.054l-.006-.028a.628.628 0 01-.006-.083V9.739a.58.58 0 01.006-.083l.005-.027.011-.054.01-.03a.574.574 0 01.12-.217l.031-.034.026-.025a.62.62 0 01.065-.052l.01-.008 6.782-4.521a.638.638 0 01.708 0l6.782 4.521.01.008.03.022.035.03c.01.008.017.016.026.025a.545.545 0 01.08.1l.019.03a.633.633 0 01.021.043l.014.03c.007.016.012.032.017.047l.01.031c.004.018.008.036.01.054l.006.027a.619.619 0 01.006.083zM12 0C5.373 0 0 5.372 0 12c0 6.627 5.373 12 12 12 6.628 0 12-5.372 12-12 0-6.627-5.372-12-12-12m0 10.492L9.745 12 12 13.51 14.255 12zm.638 4.124v2.975l4.996-3.33-2.232-1.493zm-6.272-.356l4.996 3.33v-2.974l-2.764-1.849zm11.268-4.52l-4.996-3.33v2.974l2.764 1.85zm-6.272-.356V6.41L6.366 9.74l2.232 1.493zm-5.506 1.549v2.134L7.45 12z"
@@ -136,7 +189,10 @@
           <div class="hero__art reveal">
             <div class="avatar">
               <div class="avatar__ring" aria-hidden="true"></div>
-              <img src="/img/Lucas_memoji.png" alt="Lucas Maidana's memoji" width="320" height="320" />
+              <picture>
+                <source srcset="/img/lucas-memoji.webp" type="image/webp" />
+                <img src="/img/lucas-memoji.png" alt="Memoji of Lucas Maidana waving" width="640" height="693" fetchpriority="high" />
+              </picture>
               <a class="sticker sticker--hire" href="#contact">Open to work ✦</a>
               <span class="sticker sticker--code" aria-hidden="true">&lt;Button variant="primary" /&gt;</span>
               <span class="sticker sticker--a11y" aria-hidden="true">WCAG ✓</span>
@@ -190,8 +246,177 @@
             <p class="kicker">02 — Work</p>
             <h2 id="work-title">Selected projects</h2>
           </div>
-          <div class="filters reveal" role="group" aria-label="Filter projects by technology"></div>
-          <div id="projects-list" class="projects" aria-live="polite"></div>
+          <div class="filters" role="group" aria-label="Filter projects by technology"></div>
+          <div id="projects-list" class="projects" aria-live="polite"><!-- prerender:projects -->
+    <article class="project project--featured" data-stack="Next.js|TypeScript|Prisma|Tailwind|AI">
+      <a class="project__img" href="https://corrientesteatral.com.ar/" tabindex="-1" aria-hidden="true">
+        <img loading="lazy" decoding="async" src="/img/projects/corrientes-teatral.webp" alt="" width="800" height="500" data-name="Corrientes Teatral" />
+      </a>
+      <div class="project__body">
+        <h3><a href="https://corrientesteatral.com.ar/">Corrientes Teatral</a></h3>
+        <p class="project__description">The theatre listings of Corrientes, Argentina, in one place. Designed, built and run end to end: scrapers that collect shows from every venue, a form for companies to submit their own, search and filters, venues map, saved shows, push notifications and a Telegram channel with the weekend picks.</p>
+        <ul class="tags" aria-label="Stack"><li>Next.js</li><li>TypeScript</li><li>Prisma</li><li>Tailwind</li><li>AI</li></ul>
+        <div class="project__links">
+          <a href="https://corrientesteatral.com.ar/">Live<span class="sr-only"> site of Corrientes Teatral</span> <span aria-hidden="true">↗</span></a>
+          
+        </div>
+      </div>
+    </article>
+    <article class="project project--featured" data-stack="GSAP|JavaScript|Sass">
+      <a class="project__img" href="https://greenbox-v3.netlify.app/" tabindex="-1" aria-hidden="true">
+        <img loading="lazy" decoding="async" src="https://cdn.sanity.io/images/boc3ustf/production/2bbd267fe11faa53db818b677c0d5e8f02336d0d-2742x1628.png?w=1000&amp;auto=format" alt="" width="800" height="500" data-name="Greenbox" />
+      </a>
+      <div class="project__body">
+        <h3><a href="https://greenbox-v3.netlify.app/">Greenbox</a></h3>
+        <p class="project__description">Marketing landing page for a venture capital company.</p>
+        <ul class="tags" aria-label="Stack"><li>GSAP</li><li>JavaScript</li><li>Sass</li></ul>
+        <div class="project__links">
+          <a href="https://greenbox-v3.netlify.app/">Live<span class="sr-only"> site of Greenbox</span> <span aria-hidden="true">↗</span></a>
+          
+        </div>
+      </div>
+    </article>
+    <article class="project" data-stack="Next.js|MongoDB|Sass">
+      <a class="project__img" href="https://nextbnb-pi.vercel.app/" tabindex="-1" aria-hidden="true">
+        <img loading="lazy" decoding="async" src="https://cdn.sanity.io/images/boc3ustf/production/f0b92e2037b06a0caf4b4dd921cb9780e8acec14-1650x1108.png?w=1000&amp;auto=format" alt="" width="800" height="500" data-name="Nextbnb" />
+      </a>
+      <div class="project__body">
+        <h3><a href="https://nextbnb-pi.vercel.app/">Nextbnb</a></h3>
+        <p class="project__description">Listing of properties from a MongoDB Atlas example database in a static generated site.</p>
+        <ul class="tags" aria-label="Stack"><li>Next.js</li><li>MongoDB</li><li>Sass</li></ul>
+        <div class="project__links">
+          <a href="https://nextbnb-pi.vercel.app/">Live<span class="sr-only"> site of Nextbnb</span> <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/lucasmmaidana/nextbnb">Code<span class="sr-only"> of Nextbnb</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+    <article class="project" data-stack="React|SCSS|Figma">
+      <a class="project__img" href="https://guessthesongtaylorswift.netlify.app/" tabindex="-1" aria-hidden="true">
+        <img loading="lazy" decoding="async" src="https://cdn.sanity.io/images/boc3ustf/production/718172f542a9427772a0afd10b9f3be523b90f57-1920x1080.png?w=1000&amp;auto=format" alt="" width="800" height="500" data-name="Guess the song" />
+      </a>
+      <div class="project__body">
+        <h3><a href="https://guessthesongtaylorswift.netlify.app/">Guess the song</a></h3>
+        <p class="project__description">Quizz game in ReactJS.<br>Hooks, Context, public APIs and CSS animations.<br>Design and prototyping in Figma.</p>
+        <ul class="tags" aria-label="Stack"><li>React</li><li>SCSS</li><li>Figma</li></ul>
+        <div class="project__links">
+          <a href="https://guessthesongtaylorswift.netlify.app/">Live<span class="sr-only"> site of Guess the song</span> <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/lucasmmaidana/taylor-guess-the-song">Code<span class="sr-only"> of Guess the song</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+    <article class="project" data-stack="React|TypeScript|CSS modules">
+      <a class="project__img" href="https://tradehelm-challenge-zeta.vercel.app/" tabindex="-1" aria-hidden="true">
+        <img loading="lazy" decoding="async" src="https://cdn.sanity.io/images/boc3ustf/production/689d06e0a6f8595031bc446567336152b610832f-1682x928.png?w=1000&amp;auto=format" alt="" width="800" height="500" data-name="Supermarket list" />
+      </a>
+      <div class="project__body">
+        <h3><a href="https://tradehelm-challenge-zeta.vercel.app/">Supermarket list</a></h3>
+        <p class="project__description">App that saves a list of items in localStorage.</p>
+        <ul class="tags" aria-label="Stack"><li>React</li><li>TypeScript</li><li>CSS modules</li></ul>
+        <div class="project__links">
+          <a href="https://tradehelm-challenge-zeta.vercel.app/">Live<span class="sr-only"> site of Supermarket list</span> <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/lucasmmaidana/tradehelm-challenge">Code<span class="sr-only"> of Supermarket list</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+    <article class="project" data-stack="React|CSS">
+      <a class="project__img" href="https://picstore.netlify.app/" tabindex="-1" aria-hidden="true">
+        <img loading="lazy" decoding="async" src="https://www.notion.so/image/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2F49e47670-855e-4e5b-baf2-7b76e8c6703f%2Fpicstore.netlify.react_app_.png?table=block&amp;id=4aa90eee-ea9b-4ddb-88e4-50471fd2b46f&amp;width=3490&amp;userId=4bb9f704-7013-46e4-a417-bae0aa696d45&amp;cache=v2" alt="" width="800" height="500" data-name="PicStore" />
+      </a>
+      <div class="project__body">
+        <h3><a href="https://picstore.netlify.app/">PicStore</a></h3>
+        <p class="project__description">React app from the &#39;Advance React&#39; Scrimba.com course.<br> Context, Hooks, Router, PropTypes, Custom Hooks.</p>
+        <ul class="tags" aria-label="Stack"><li>React</li><li>CSS</li></ul>
+        <div class="project__links">
+          <a href="https://picstore.netlify.app/">Live<span class="sr-only"> site of PicStore</span> <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/lucasmmaidana/picstore-react-app">Code<span class="sr-only"> of PicStore</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+    <article class="project" data-stack="HTML|SCSS|JavaScript">
+      <a class="project__img" href="https://tienda-split.vercel.app/" tabindex="-1" aria-hidden="true">
+        <img loading="lazy" decoding="async" src="https://www.notion.so/image/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2F4783cc56-5abe-435e-b45f-b945b77d8c9b%2FsorteoMesa_de_trabajo_1_copiatribus.png?table=block&amp;id=765a6466-e818-4955-ba95-24e197e1cfa0&amp;width=2790&amp;userId=4bb9f704-7013-46e4-a417-bae0aa696d45&amp;cache=v2" alt="" width="800" height="500" data-name="Tienda Split" />
+      </a>
+      <div class="project__body">
+        <h3><a href="https://tienda-split.vercel.app/">Tienda Split</a></h3>
+        <p class="project__description">Ecommerce with WhatsApp integration.</p>
+        <ul class="tags" aria-label="Stack"><li>HTML</li><li>SCSS</li><li>JavaScript</li></ul>
+        <div class="project__links">
+          <a href="https://tienda-split.vercel.app/">Live<span class="sr-only"> site of Tienda Split</span> <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/lucasmmaidana/Tienda-Split">Code<span class="sr-only"> of Tienda Split</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+    <article class="project" data-stack="HTML|CSS|JavaScript">
+      <a class="project__img" href="https://simplex-calc.netlify.app/" tabindex="-1" aria-hidden="true">
+        <img loading="lazy" decoding="async" src="https://www.notion.so/image/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2F63d9cc04-0815-42bd-b47c-2570e2087ba4%2FCapture.png?table=block&amp;id=aaa1b445-77eb-41f0-a9a8-cd3524fdee3b&amp;width=2790&amp;userId=4bb9f704-7013-46e4-a417-bae0aa696d45&amp;cache=v2" alt="" width="800" height="500" data-name="SIMGRAF-IO" />
+      </a>
+      <div class="project__body">
+        <h3><a href="https://simplex-calc.netlify.app/">SIMGRAF-IO</a></h3>
+        <p class="project__description">Linear programming Simplex method calculator.</p>
+        <ul class="tags" aria-label="Stack"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+        <div class="project__links">
+          <a href="https://simplex-calc.netlify.app/">Live<span class="sr-only"> site of SIMGRAF-IO</span> <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/lucasmmaidana/SIMGRAF-IO-Simplex/">Code<span class="sr-only"> of SIMGRAF-IO</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+    <article class="project" data-stack="HTML|CSS|JavaScript">
+      <a class="project__img" href="https://kids-dashboard.netlify.app/" tabindex="-1" aria-hidden="true">
+        <img loading="lazy" decoding="async" src="https://www.notion.so/image/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2Fff04e055-3066-41a2-8cc1-41a57983dbad%2Fkids_dashboard.jpg?table=block&amp;id=e7037ce5-d734-4d47-9769-8fcfab8b783a&amp;width=2790&amp;userId=4bb9f704-7013-46e4-a417-bae0aa696d45&amp;cache=v2" alt="" width="800" height="500" data-name="Tasks Dashboard" />
+      </a>
+      <div class="project__body">
+        <h3><a href="https://kids-dashboard.netlify.app/">Tasks Dashboard</a></h3>
+        <p class="project__description">Tasks App dashboard UI</p>
+        <ul class="tags" aria-label="Stack"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+        <div class="project__links">
+          <a href="https://kids-dashboard.netlify.app/">Live<span class="sr-only"> site of Tasks Dashboard</span> <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/lucasmmaidana/kids-dahsboard">Code<span class="sr-only"> of Tasks Dashboard</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+    <article class="project" data-stack="WordPress|PHP|CSS">
+      <a class="project__img" href="https://www.notion.so/lucasmaidana/Skinland-E-Commerce-68df06ac32a34ffcba0d6ed0de460d41" tabindex="-1" aria-hidden="true">
+        <img loading="lazy" decoding="async" src="https://www.notion.so/image/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2Fca52e618-2e05-4967-b3d6-785d7f87731c%2Fskinland.design_.png?table=block&amp;id=68df06ac-32a3-4ffc-ba0d-6ed0de460d41&amp;width=2790&amp;userId=4bb9f704-7013-46e4-a417-bae0aa696d45&amp;cache=v2" alt="" width="800" height="500" data-name="Skinland E-Commerce" />
+      </a>
+      <div class="project__body">
+        <h3><a href="https://www.notion.so/lucasmaidana/Skinland-E-Commerce-68df06ac32a34ffcba0d6ed0de460d41">Skinland E-Commerce</a></h3>
+        <p class="project__description">WooCommerce site with custom theme and Mercado Pago integration.</p>
+        <ul class="tags" aria-label="Stack"><li>WordPress</li><li>PHP</li><li>CSS</li></ul>
+        <div class="project__links">
+          <a href="https://www.notion.so/lucasmaidana/Skinland-E-Commerce-68df06ac32a34ffcba0d6ed0de460d41">Live<span class="sr-only"> site of Skinland E-Commerce</span> <span aria-hidden="true">↗</span></a>
+          
+        </div>
+      </div>
+    </article>
+    <article class="project" data-stack="HTML|CSS|JavaScript">
+      <a class="project__img" href="https://codepen.io/LucasMaidana/pen/PazqaV" tabindex="-1" aria-hidden="true">
+        <img loading="lazy" decoding="async" src="https://www.notion.so/image/https%3A%2F%2Fmir-s3-cdn-cf.behance.net%2Fproject_modules%2Ffs%2F17e47680444833.5ce1cbb0e2511.png?table=block&amp;id=5a67561c-9b03-41a5-8af8-7a61e60b6ca7&amp;width=2790&amp;userId=4bb9f704-7013-46e4-a417-bae0aa696d45&amp;cache=v2" alt="" width="800" height="500" data-name="New client form" />
+      </a>
+      <div class="project__body">
+        <h3><a href="https://codepen.io/LucasMaidana/pen/PazqaV">New client form</a></h3>
+        <p class="project__description">UI for a gym&#39;s management system.<br>Browser input validation. Microinteractions</p>
+        <ul class="tags" aria-label="Stack"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+        <div class="project__links">
+          <a href="https://codepen.io/LucasMaidana/pen/PazqaV">Live<span class="sr-only"> site of New client form</span> <span aria-hidden="true">↗</span></a>
+          <a href="https://codepen.io/LucasMaidana/pen/PazqaV">Code<span class="sr-only"> of New client form</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+    <article class="project" data-stack="HTML|CSS|jQuery">
+      <a class="project__img" href="https://jumpers-game.blogspot.com/" tabindex="-1" aria-hidden="true">
+        <img loading="lazy" decoding="async" src="https://www.notion.so/image/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2Fd7a30fbe-6736-477d-98a7-41143611e5e8%2FCaptura_de_pantalla_2020-08-04_-_12.24.41.png?table=block&amp;id=de334ce9-076b-43ae-a4aa-e8c248caa00b&amp;width=2790&amp;userId=4bb9f704-7013-46e4-a417-bae0aa696d45&amp;cache=v2" alt="" width="800" height="500" data-name="Fantasmas" />
+      </a>
+      <div class="project__body">
+        <h3><a href="https://jumpers-game.blogspot.com/">Fantasmas</a></h3>
+        <p class="project__description">Game with CSS animations.</p>
+        <ul class="tags" aria-label="Stack"><li>HTML</li><li>CSS</li><li>jQuery</li></ul>
+        <div class="project__links">
+          <a href="https://jumpers-game.blogspot.com/">Live<span class="sr-only"> site of Fantasmas</span> <span aria-hidden="true">↗</span></a>
+          
+        </div>
+      </div>
+    </article>
+          <!-- /prerender:projects --></div>
           <button id="loadMoreProjects" class="btn btn--ghost btn--center" type="button">Show all projects</button>
         </div>
       </section>
@@ -203,7 +428,85 @@
             <p class="kicker">03 — Experience</p>
             <h2 id="exp-title">Where I've been building</h2>
           </div>
-          <ol class="timeline" id="experience-list"></ol>
+          <ol class="timeline" id="experience-list"><!-- prerender:experience -->
+    <li class="job reveal">
+      <div class="job__meta">
+        <span class="job__period">Jul 2025 — Present</span>
+        <span class="job__via">via Forte Group</span>
+      </div>
+      <div class="job__body">
+        <h3>Frontend Engineer <span class="job__at"><span class="job__sep" aria-hidden="true">·</span> Lyric</span></h3>
+        <p>Building a React component library with TypeScript, Tailwind CSS and shadcn/ui, documented in Storybook, and a complex user-facing Next.js app with the App Router inside a Turborepo monorepo.</p>
+        <ul class="tags tags--subtle" aria-label="Stack"><li>Next.js 16</li><li>TypeScript</li><li>Turborepo</li><li>Tailwind</li><li>shadcn/ui</li><li>Nuqs</li><li>Vitest</li></ul>
+      </div>
+    </li>
+    <li class="job reveal">
+      <div class="job__meta">
+        <span class="job__period">Feb 2025 — Jul 2025</span>
+        <span class="job__via">via Globant</span>
+      </div>
+      <div class="job__body">
+        <h3>React Native Developer <span class="job__at"><span class="job__sep" aria-hidden="true">·</span> Farmacity</span></h3>
+        <p>Features for Farmacity&#39;s mobile app with React Native and TypeScript: forms with React Hook Form and Yup, state with Zustand and TanStack Query, tested with Jest and React Testing Library.</p>
+        <ul class="tags tags--subtle" aria-label="Stack"><li>React Native</li><li>TypeScript</li><li>Zustand</li><li>TanStack Query</li><li>Jest</li></ul>
+      </div>
+    </li>
+    <li class="job reveal">
+      <div class="job__meta">
+        <span class="job__period">Jul 2023 — Jan 2025</span>
+        <span class="job__via">via Globant</span>
+      </div>
+      <div class="job__body">
+        <h3>Design Systems Developer <span class="job__at"><span class="job__sep" aria-hidden="true">·</span> Autodesk</span></h3>
+        <p>Built and maintained Autodesk&#39;s component libraries: a React + TypeScript library on top of Material UI and a Web Components library with Lit and Shoelace. Implemented design tokens with CSS variables, shipped components like Data Grid, Tabs, Breadcrumbs and Popover, documented everything in Storybook and supported the product teams adopting them.</p>
+        <ul class="tags tags--subtle" aria-label="Stack"><li>React</li><li>TypeScript</li><li>Lit</li><li>Web Components</li><li>MUI</li><li>Storybook</li><li>Jest</li></ul>
+      </div>
+    </li>
+    <li class="job reveal">
+      <div class="job__meta">
+        <span class="job__period">Feb 2024 — Mar 2024</span>
+        <span class="job__via">via Globant</span>
+      </div>
+      <div class="job__body">
+        <h3>Frontend Developer <span class="job__at"><span class="job__sep" aria-hidden="true">·</span> GoNoodle</span></h3>
+        <p>Educational content platform with Next.js 13 and React 18 using SSR, React Query and Tailwind CSS, plus a statically generated blog powered by Sanity CMS.</p>
+        <ul class="tags tags--subtle" aria-label="Stack"><li>Next.js</li><li>React Query</li><li>Tailwind</li><li>Sanity</li></ul>
+      </div>
+    </li>
+    <li class="job reveal">
+      <div class="job__meta">
+        <span class="job__period">Jul 2022 — Feb 2023</span>
+        <span class="job__via">via Globant</span>
+      </div>
+      <div class="job__body">
+        <h3>React Native Developer <span class="job__at"><span class="job__sep" aria-hidden="true">·</span> LATAM Airlines</span></h3>
+        <p>Mobile app for Android and iOS. Built the involuntary flight change flow so passengers can pick a new flight from the app instead of calling support, and contributed to ancillaries purchase and seat selection.</p>
+        <ul class="tags tags--subtle" aria-label="Stack"><li>React Native</li><li>Redux Observable</li><li>Node.js</li><li>Firebase</li></ul>
+      </div>
+    </li>
+    <li class="job reveal">
+      <div class="job__meta">
+        <span class="job__period">Aug 2021 — Jul 2022</span>
+        <span class="job__via">via Globant</span>
+      </div>
+      <div class="job__body">
+        <h3>Frontend Developer <span class="job__at"><span class="job__sep" aria-hidden="true">·</span> Roundfeather</span></h3>
+        <p>Financial well-being web app with Vue.js and TypeScript. Reusable responsive components, a Storybook design system, UI animations and caching for performance.</p>
+        <ul class="tags tags--subtle" aria-label="Stack"><li>Vue.js</li><li>TypeScript</li><li>Tailwind</li><li>Storybook</li></ul>
+      </div>
+    </li>
+    <li class="job reveal">
+      <div class="job__meta">
+        <span class="job__period">Feb 2021 — Jun 2021</span>
+        
+      </div>
+      <div class="job__body">
+        <h3>Fullstack Web Developer <span class="job__at"><span class="job__sep" aria-hidden="true">·</span> Devlights</span></h3>
+        <p>React + Next.js frontends with Redux and GSAP, Node.js/Express APIs with JWT and MongoDB, SEO and accessibility work and Mercado Pago integrations.</p>
+        <ul class="tags tags--subtle" aria-label="Stack"><li>React</li><li>Next.js</li><li>Node.js</li><li>MongoDB</li></ul>
+      </div>
+    </li>
+          <!-- /prerender:experience --></ol>
         </div>
       </section>
 
@@ -253,6 +556,6 @@
       </div>
     </footer>
 
-    <script type="module" src="index.js"></script>
+    <script type="module" src="/index.js"></script>
   </body>
 </html>

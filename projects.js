@@ -10,7 +10,7 @@ const projects = [
   {
     name: "Corrientes Teatral",
     featured: true,
-    img: "/img/projects/corrientes-teatral.jpg",
+    img: "/img/projects/corrientes-teatral.webp",
     demo: "https://corrientesteatral.com.ar/",
     repo: null,
     stack: ["Next.js", "TypeScript", "Prisma", "Tailwind", "AI"],

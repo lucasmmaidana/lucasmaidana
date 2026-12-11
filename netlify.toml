@@ -1,0 +1,60 @@
+# Static site: no build step. Netlify serves the repository root as is.
+
+# ---------- Short, friendly URLs ----------
+[[redirects]]
+  from = "/cv"
+  to = "/resume/es.html"
+  status = 301
+
+[[redirects]]
+  from = "/resume.pdf"
+  to = "/Resume_Lucas_Maidana.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/cv.pdf"
+  to = "/Lucas%20Maidana%20CV.pdf"
+  status = 301
+
+# ---------- Headers ----------
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+
+# Images don't change often: cache them for a week, serve stale while revalidating.
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+[[headers]]
+  for = "/*.png"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+[[headers]]
+  for = "/og-image.jpg"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+# CSS and JS: short cache, revalidated in the background.
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
+
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
+
+# PDFs: the HTML résumé is the indexable version, so keep the PDFs out of search results.
+[[headers]]
+  for = "/*.pdf"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Cache-Control = "public, max-age=86400"

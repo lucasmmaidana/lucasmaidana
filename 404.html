@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found — Lucas Maidana</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script>
+      try {
+        const t = localStorage.getItem("theme")
+        if (t) document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
+    <style>
+      .not-found {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        text-align: center;
+      }
+      .not-found h1 {
+        font-size: clamp(4rem, 14vw, 9rem);
+        color: var(--accent);
+      }
+      .not-found p {
+        color: var(--text-muted);
+        margin: 1rem 0 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="not-found container">
+      <div>
+        <h1>404</h1>
+        <p>This page wandered off into the desert. 🌵</p>
+        <a class="btn" href="/">Back home</a>
+      </div>
+    </main>
+  </body>
+</html>
