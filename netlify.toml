@@ -57,7 +57,7 @@
   [headers.values]
     Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
 
-# PDFs: the HTML résumé is the indexable version, so keep the PDFs out of search results.
+# PDFs: the HTML resume is the indexable version, so keep the PDFs out of search results.
 [[headers]]
   for = "/*.pdf"
   [headers.values]
