@@ -6,7 +6,7 @@ export const escape = (str = "") => String(str).replace(/[&<>"']/g, (c) => ({ "&
 
 export const placeholder = (name) => {
   const hue = [...name].reduce((acc, c) => acc + c.charCodeAt(0), 0) % 360
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl(${hue} 60% 30%)'/><stop offset='1' stop-color='hsl(${(hue + 60) % 360} 70% 18%)'/></linearGradient></defs><rect width='400' height='250' fill='url(#g)'/><text x='50%' y='54%' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='44' fill='rgba(255,255,255,.85)'>${escape(name)}</text></svg>`
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl(${hue} 60% 30%)'/><stop offset='1' stop-color='hsl(${(hue + 60) % 360} 70% 18%)'/></linearGradient></defs><rect width='400' height='250' fill='url(#g)'/><text x='50%' y='54%' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='${Math.min(44, Math.floor(620 / name.length))}' fill='rgba(255,255,255,.85)'>${escape(name)}</text></svg>`
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 

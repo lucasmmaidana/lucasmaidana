@@ -75,6 +75,10 @@
             "image": "https://www.lucasmaidana.me/img/lucas-memoji.png",
             "worksFor": { "@type": "Organization", "name": "Forte Group" },
             "alumniOf": { "@type": "CollegeOrUniversity", "name": "Universidad Tecnológica Nacional, Facultad Regional Resistencia" },
+            "hasCredential": [
+              { "@type": "EducationalOccupationalCredential", "credentialCategory": "degree", "name": "Information Systems Engineer", "recognizedBy": { "@type": "CollegeOrUniversity", "name": "Universidad Tecnológica Nacional" } },
+              { "@type": "EducationalOccupationalCredential", "credentialCategory": "certificate", "name": "Oxford Placement Test, English C1", "url": "https://www.lucasmaidana.me/Certificate_LM_C1.pdf" }
+            ],
             "address": { "@type": "PostalAddress", "addressLocality": "Corrientes", "addressRegion": "Corrientes", "addressCountry": "AR" },
             "knowsLanguage": ["es", "en", "de"],
             "knowsAbout": ["React", "Next.js", "TypeScript", "Design Systems", "Web Accessibility", "WCAG", "React Native", "Web Components", "Tailwind CSS", "Storybook"],
@@ -236,6 +240,11 @@
               <p>Complex Next.js apps (App Router, caching, URL state, monorepos), React Native features and full side projects shipped end to end. Fast, tested and pleasant to use.</p>
             </article>
           </div>
+          <ul class="facts reveal" aria-label="Quick facts">
+            <li><span aria-hidden="true">🎓</span> Information Systems Engineer · UTN</li>
+            <li><span aria-hidden="true">💬</span> English C1 · <a href="/Certificate_LM_C1.pdf">Oxford Placement Test</a></li>
+            <li><span aria-hidden="true">🌎</span> Remote · US time zones</li>
+          </ul>
         </div>
       </section>
 
@@ -264,7 +273,7 @@
     </article>
     <article class="project project--featured" data-stack="GSAP|JavaScript|Sass">
       <a class="project__img" href="https://greenbox-v3.netlify.app/" tabindex="-1" aria-hidden="true">
-        <img loading="lazy" decoding="async" src="https://cdn.sanity.io/images/boc3ustf/production/2bbd267fe11faa53db818b677c0d5e8f02336d0d-2742x1628.png?w=1000&amp;auto=format" alt="" width="800" height="500" data-name="Greenbox" />
+        <img loading="lazy" decoding="async" src="/img/projects/greenbox.webp" alt="" width="800" height="500" data-name="Greenbox" />
       </a>
       <div class="project__body">
         <h3><a href="https://greenbox-v3.netlify.app/">Greenbox</a></h3>
@@ -276,9 +285,23 @@
         </div>
       </div>
     </article>
+    <article class="project" data-stack="Next.js|TypeScript|Tailwind|MDX|Jest">
+      <a class="project__img" href="https://litebox-challenge-front.vercel.app/" tabindex="-1" aria-hidden="true">
+        <img loading="lazy" decoding="async" src="/img/projects/litetech.webp" alt="" width="800" height="500" data-name="LiteTech" />
+      </a>
+      <div class="project__body">
+        <h3><a href="https://litebox-challenge-front.vercel.app/">LiteTech</a></h3>
+        <p class="project__description">Tech blog built for the Litebox challenge with Next.js 15 and the App Router: paginated feed, topic filters, MDX articles, most viewed posts and a post upload dialog powered by Server Actions. Tested with Jest and React Testing Library.</p>
+        <ul class="tags" aria-label="Stack"><li>Next.js</li><li>TypeScript</li><li>Tailwind</li><li>MDX</li><li>Jest</li></ul>
+        <div class="project__links">
+          <a href="https://litebox-challenge-front.vercel.app/">Live<span class="sr-only"> site of LiteTech</span> <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/lucasmmaidana/litebox-challenge-front">Code<span class="sr-only"> of LiteTech</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
     <article class="project" data-stack="Next.js|MongoDB|Sass">
       <a class="project__img" href="https://nextbnb-pi.vercel.app/" tabindex="-1" aria-hidden="true">
-        <img loading="lazy" decoding="async" src="https://cdn.sanity.io/images/boc3ustf/production/f0b92e2037b06a0caf4b4dd921cb9780e8acec14-1650x1108.png?w=1000&amp;auto=format" alt="" width="800" height="500" data-name="Nextbnb" />
+        <img loading="lazy" decoding="async" src="/img/projects/nextbnb.webp" alt="" width="800" height="500" data-name="Nextbnb" />
       </a>
       <div class="project__body">
         <h3><a href="https://nextbnb-pi.vercel.app/">Nextbnb</a></h3>
@@ -292,7 +315,7 @@
     </article>
     <article class="project" data-stack="React|SCSS|Figma">
       <a class="project__img" href="https://guessthesongtaylorswift.netlify.app/" tabindex="-1" aria-hidden="true">
-        <img loading="lazy" decoding="async" src="https://cdn.sanity.io/images/boc3ustf/production/718172f542a9427772a0afd10b9f3be523b90f57-1920x1080.png?w=1000&amp;auto=format" alt="" width="800" height="500" data-name="Guess the song" />
+        <img loading="lazy" decoding="async" src="/img/projects/guess-the-song.webp" alt="" width="800" height="500" data-name="Guess the song" />
       </a>
       <div class="project__body">
         <h3><a href="https://guessthesongtaylorswift.netlify.app/">Guess the song</a></h3>
@@ -306,7 +329,7 @@
     </article>
     <article class="project" data-stack="React|TypeScript|CSS modules">
       <a class="project__img" href="https://tradehelm-challenge-zeta.vercel.app/" tabindex="-1" aria-hidden="true">
-        <img loading="lazy" decoding="async" src="https://cdn.sanity.io/images/boc3ustf/production/689d06e0a6f8595031bc446567336152b610832f-1682x928.png?w=1000&amp;auto=format" alt="" width="800" height="500" data-name="Supermarket list" />
+        <img loading="lazy" decoding="async" src="/img/projects/supermarket-list.webp" alt="" width="800" height="500" data-name="Supermarket list" />
       </a>
       <div class="project__body">
         <h3><a href="https://tradehelm-challenge-zeta.vercel.app/">Supermarket list</a></h3>
@@ -320,7 +343,7 @@
     </article>
     <article class="project" data-stack="React|CSS">
       <a class="project__img" href="https://picstore.netlify.app/" tabindex="-1" aria-hidden="true">
-        <img loading="lazy" decoding="async" src="https://www.notion.so/image/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2F49e47670-855e-4e5b-baf2-7b76e8c6703f%2Fpicstore.netlify.react_app_.png?table=block&amp;id=4aa90eee-ea9b-4ddb-88e4-50471fd2b46f&amp;width=3490&amp;userId=4bb9f704-7013-46e4-a417-bae0aa696d45&amp;cache=v2" alt="" width="800" height="500" data-name="PicStore" />
+        <img loading="lazy" decoding="async" src="/img/projects/picstore.webp" alt="" width="800" height="500" data-name="PicStore" />
       </a>
       <div class="project__body">
         <h3><a href="https://picstore.netlify.app/">PicStore</a></h3>
@@ -334,7 +357,7 @@
     </article>
     <article class="project" data-stack="HTML|SCSS|JavaScript">
       <a class="project__img" href="https://tienda-split.vercel.app/" tabindex="-1" aria-hidden="true">
-        <img loading="lazy" decoding="async" src="https://www.notion.so/image/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2F4783cc56-5abe-435e-b45f-b945b77d8c9b%2FsorteoMesa_de_trabajo_1_copiatribus.png?table=block&amp;id=765a6466-e818-4955-ba95-24e197e1cfa0&amp;width=2790&amp;userId=4bb9f704-7013-46e4-a417-bae0aa696d45&amp;cache=v2" alt="" width="800" height="500" data-name="Tienda Split" />
+        <img loading="lazy" decoding="async" src="data:image/svg+xml,%3Csvg%20xmlns%3D&#39;http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg&#39;%20viewBox%3D&#39;0%200%20400%20250&#39;%3E%3Cdefs%3E%3ClinearGradient%20id%3D&#39;g&#39;%20x1%3D&#39;0&#39;%20y1%3D&#39;0&#39;%20x2%3D&#39;1&#39;%20y2%3D&#39;1&#39;%3E%3Cstop%20offset%3D&#39;0&#39;%20stop-color%3D&#39;hsl(73%2060%25%2030%25)&#39;%2F%3E%3Cstop%20offset%3D&#39;1&#39;%20stop-color%3D&#39;hsl(133%2070%25%2018%25)&#39;%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D&#39;400&#39;%20height%3D&#39;250&#39;%20fill%3D&#39;url(%23g)&#39;%2F%3E%3Ctext%20x%3D&#39;50%25&#39;%20y%3D&#39;54%25&#39;%20text-anchor%3D&#39;middle&#39;%20font-family%3D&#39;sans-serif&#39;%20font-weight%3D&#39;700&#39;%20font-size%3D&#39;44&#39;%20fill%3D&#39;rgba(255%2C255%2C255%2C.85)&#39;%3ETienda%20Split%3C%2Ftext%3E%3C%2Fsvg%3E" alt="" width="800" height="500" data-name="Tienda Split" />
       </a>
       <div class="project__body">
         <h3><a href="https://tienda-split.vercel.app/">Tienda Split</a></h3>
@@ -348,7 +371,7 @@
     </article>
     <article class="project" data-stack="HTML|CSS|JavaScript">
       <a class="project__img" href="https://simplex-calc.netlify.app/" tabindex="-1" aria-hidden="true">
-        <img loading="lazy" decoding="async" src="https://www.notion.so/image/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2F63d9cc04-0815-42bd-b47c-2570e2087ba4%2FCapture.png?table=block&amp;id=aaa1b445-77eb-41f0-a9a8-cd3524fdee3b&amp;width=2790&amp;userId=4bb9f704-7013-46e4-a417-bae0aa696d45&amp;cache=v2" alt="" width="800" height="500" data-name="SIMGRAF-IO" />
+        <img loading="lazy" decoding="async" src="/img/projects/simgraf-io.webp" alt="" width="800" height="500" data-name="SIMGRAF-IO" />
       </a>
       <div class="project__body">
         <h3><a href="https://simplex-calc.netlify.app/">SIMGRAF-IO</a></h3>
@@ -362,7 +385,7 @@
     </article>
     <article class="project" data-stack="HTML|CSS|JavaScript">
       <a class="project__img" href="https://kids-dashboard.netlify.app/" tabindex="-1" aria-hidden="true">
-        <img loading="lazy" decoding="async" src="https://www.notion.so/image/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2Fff04e055-3066-41a2-8cc1-41a57983dbad%2Fkids_dashboard.jpg?table=block&amp;id=e7037ce5-d734-4d47-9769-8fcfab8b783a&amp;width=2790&amp;userId=4bb9f704-7013-46e4-a417-bae0aa696d45&amp;cache=v2" alt="" width="800" height="500" data-name="Tasks Dashboard" />
+        <img loading="lazy" decoding="async" src="/img/projects/tasks-dashboard.webp" alt="" width="800" height="500" data-name="Tasks Dashboard" />
       </a>
       <div class="project__body">
         <h3><a href="https://kids-dashboard.netlify.app/">Tasks Dashboard</a></h3>
@@ -376,7 +399,7 @@
     </article>
     <article class="project" data-stack="WordPress|PHP|CSS">
       <a class="project__img" href="https://www.notion.so/lucasmaidana/Skinland-E-Commerce-68df06ac32a34ffcba0d6ed0de460d41" tabindex="-1" aria-hidden="true">
-        <img loading="lazy" decoding="async" src="https://www.notion.so/image/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2Fca52e618-2e05-4967-b3d6-785d7f87731c%2Fskinland.design_.png?table=block&amp;id=68df06ac-32a3-4ffc-ba0d-6ed0de460d41&amp;width=2790&amp;userId=4bb9f704-7013-46e4-a417-bae0aa696d45&amp;cache=v2" alt="" width="800" height="500" data-name="Skinland E-Commerce" />
+        <img loading="lazy" decoding="async" src="data:image/svg+xml,%3Csvg%20xmlns%3D&#39;http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg&#39;%20viewBox%3D&#39;0%200%20400%20250&#39;%3E%3Cdefs%3E%3ClinearGradient%20id%3D&#39;g&#39;%20x1%3D&#39;0&#39;%20y1%3D&#39;0&#39;%20x2%3D&#39;1&#39;%20y2%3D&#39;1&#39;%3E%3Cstop%20offset%3D&#39;0&#39;%20stop-color%3D&#39;hsl(337%2060%25%2030%25)&#39;%2F%3E%3Cstop%20offset%3D&#39;1&#39;%20stop-color%3D&#39;hsl(37%2070%25%2018%25)&#39;%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D&#39;400&#39;%20height%3D&#39;250&#39;%20fill%3D&#39;url(%23g)&#39;%2F%3E%3Ctext%20x%3D&#39;50%25&#39;%20y%3D&#39;54%25&#39;%20text-anchor%3D&#39;middle&#39;%20font-family%3D&#39;sans-serif&#39;%20font-weight%3D&#39;700&#39;%20font-size%3D&#39;32&#39;%20fill%3D&#39;rgba(255%2C255%2C255%2C.85)&#39;%3ESkinland%20E-Commerce%3C%2Ftext%3E%3C%2Fsvg%3E" alt="" width="800" height="500" data-name="Skinland E-Commerce" />
       </a>
       <div class="project__body">
         <h3><a href="https://www.notion.so/lucasmaidana/Skinland-E-Commerce-68df06ac32a34ffcba0d6ed0de460d41">Skinland E-Commerce</a></h3>
@@ -390,7 +413,7 @@
     </article>
     <article class="project" data-stack="HTML|CSS|JavaScript">
       <a class="project__img" href="https://codepen.io/LucasMaidana/pen/PazqaV" tabindex="-1" aria-hidden="true">
-        <img loading="lazy" decoding="async" src="https://www.notion.so/image/https%3A%2F%2Fmir-s3-cdn-cf.behance.net%2Fproject_modules%2Ffs%2F17e47680444833.5ce1cbb0e2511.png?table=block&amp;id=5a67561c-9b03-41a5-8af8-7a61e60b6ca7&amp;width=2790&amp;userId=4bb9f704-7013-46e4-a417-bae0aa696d45&amp;cache=v2" alt="" width="800" height="500" data-name="New client form" />
+        <img loading="lazy" decoding="async" src="/img/projects/new-client-form.webp" alt="" width="800" height="500" data-name="New client form" />
       </a>
       <div class="project__body">
         <h3><a href="https://codepen.io/LucasMaidana/pen/PazqaV">New client form</a></h3>
@@ -404,7 +427,7 @@
     </article>
     <article class="project" data-stack="HTML|CSS|jQuery">
       <a class="project__img" href="https://jumpers-game.blogspot.com/" tabindex="-1" aria-hidden="true">
-        <img loading="lazy" decoding="async" src="https://www.notion.so/image/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2Fd7a30fbe-6736-477d-98a7-41143611e5e8%2FCaptura_de_pantalla_2020-08-04_-_12.24.41.png?table=block&amp;id=de334ce9-076b-43ae-a4aa-e8c248caa00b&amp;width=2790&amp;userId=4bb9f704-7013-46e4-a417-bae0aa696d45&amp;cache=v2" alt="" width="800" height="500" data-name="Fantasmas" />
+        <img loading="lazy" decoding="async" src="/img/projects/fantasmas.webp" alt="" width="800" height="500" data-name="Fantasmas" />
       </a>
       <div class="project__body">
         <h3><a href="https://jumpers-game.blogspot.com/">Fantasmas</a></h3>

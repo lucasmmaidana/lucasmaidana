@@ -16,6 +16,11 @@
   to = "/Lucas%20Maidana%20CV.pdf"
   status = 301
 
+[[redirects]]
+  from = "/certificate"
+  to = "/Certificate_LM_C1.pdf"
+  status = 301
+
 # ---------- Headers ----------
 [[headers]]
   for = "/*"
