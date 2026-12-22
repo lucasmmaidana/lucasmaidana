@@ -495,8 +495,8 @@ p {
   animation: float 5s ease-in-out infinite;
 }
 .sticker--hire {
-  top: 34%;
-  right: -12%;
+  top: 54%;
+  right: -14%;
   background: var(--sticker-bg);
   color: var(--sticker-ink);
   border-color: transparent;
