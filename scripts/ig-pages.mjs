@@ -114,7 +114,7 @@ const page = (c) => `<!DOCTYPE html>
     <main class="ig__wrap">
       <header class="ig__head">
         <a class="ig__lang" href="${c.other.href}" hreflang="${c.other.lang}" lang="${c.other.lang}" aria-label="${c.other.name}">${c.other.label}</a>
-        <img class="ig__avatar" src="/img/teatro/avatar.webp" alt="" width="320" height="320" />
+        <img class="ig__avatar" src="/img/profile.webp" alt="" width="320" height="320" />
         <h1>Lucas Maidana</h1>
         <p class="ig__lead">${c.lead}</p>
       </header>
