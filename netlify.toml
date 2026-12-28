@@ -1,5 +1,20 @@
 # Static site: no build step. Netlify serves the repository root as is.
 
+# ---------- ig.lucasmaidana.me (Instagram bio page) ----------
+# The subdomain is a domain alias of this site. Only its two pages are
+# rewritten; everything else (styles, images, fonts) is shared with the main site.
+[[redirects]]
+  from = "https://ig.lucasmaidana.me/"
+  to = "/ig/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://ig.lucasmaidana.me/en"
+  to = "/ig/en.html"
+  status = 200
+  force = true
+
 # ---------- Short, friendly URLs ----------
 [[redirects]]
   from = "/cv"
@@ -31,6 +46,11 @@
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
 
 # Images don't change often: cache them for a week, serve stale while revalidating.
+[[headers]]
+  for = "/video/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
 [[headers]]
   for = "/img/*"
   [headers.values]
