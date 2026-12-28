@@ -15,16 +15,16 @@ export function projectCard(project) {
   const img = project.img || placeholder(project.name)
   return `
     <article class="project${project.featured ? " project--featured" : ""}" data-stack="${escape(project.stack.join("|"))}">
-      <a class="project__img" href="${escape(href)}" tabindex="-1" aria-hidden="true">
+      <a class="project__img" href="${escape(href)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
         <img loading="lazy" decoding="async" src="${escape(img)}" alt="" width="800" height="500" data-name="${escape(project.name)}" />
       </a>
       <div class="project__body">
-        <h3><a href="${escape(href)}">${escape(project.name)}</a></h3>
+        <h3><a href="${escape(href)}" target="_blank" rel="noopener">${escape(project.name)}</a></h3>
         <p class="project__description">${escape(project.description).replace(/\n/g, "<br>")}</p>
         <ul class="tags" aria-label="Stack">${project.stack.map((t) => `<li>${escape(t)}</li>`).join("")}</ul>
         <div class="project__links">
-          ${project.demo ? `<a href="${escape(project.demo)}">Visit site<span class="sr-only">: ${escape(project.name)}</span></a>` : ""}
-          ${project.repo ? `<a href="${escape(project.repo)}">Source code<span class="sr-only">: ${escape(project.name)}</span></a>` : ""}
+          ${project.demo ? `<a href="${escape(project.demo)}" target="_blank" rel="noopener">Visit site<span class="sr-only">: ${escape(project.name)}</span></a>` : ""}
+          ${project.repo ? `<a href="${escape(project.repo)}" target="_blank" rel="noopener">Source code<span class="sr-only">: ${escape(project.name)}</span></a>` : ""}
         </div>
       </div>
     </article>`
