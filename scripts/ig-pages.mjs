@@ -7,11 +7,21 @@ import { writeFileSync, mkdirSync } from "node:fs"
 
 const SITE = "https://ig.lucasmaidana.me"
 
-// Newest first.
+const SOCIAL = [
+  { href: "https://www.instagram.com/lucasmmaidana/", label: "Instagram", icon: "instagram" },
+  { href: "https://www.linkedin.com/in/lucasmaidana/", label: "LinkedIn", icon: "linkedin" },
+]
+
+const ICONS = {
+  instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6"/></svg>',
+  linkedin: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V16M8 7.5v.01M12 16v-3.2c0-1.4 1-2.3 2.2-2.3s2 .9 2 2.3V16M12 10.5V16"/></svg>',
+}
+
+// Theatre credits, newest first. url: the play's page on Corrientes Teatral.
 const plays = [
-  { title: "Corsarios", year: 2026, img: "corsarios", role: { es: "Jim Hawkins", en: "Jim Hawkins" } },
-  { title: "Che Amoa Memé", year: 2026, img: "che-amoa-meme", role: { es: "Pochy", en: "Pochy" } },
-  { title: "Tajy", year: 2026, img: "tajy", role: { es: "Sr. Building", en: "Mr. Building" } },
+  { title: "Corsarios", year: 2026, img: "corsarios", url: "https://corrientesteatral.com.ar/obras/corsarios", role: { es: "Jim Hawkins", en: "Jim Hawkins" } },
+  { title: "Che Amoa Memé", year: 2026, img: "che-amoa-meme", url: "https://corrientesteatral.com.ar/obras/che-amoa-meme", role: { es: "Pochy", en: "Pochy" } },
+  { title: "Tajy", year: 2026, img: "tajy", url: "https://corrientesteatral.com.ar/obras/tajy", role: { es: "Sr. Building", en: "Mr. Building" } },
   { title: "Ochenteros", year: 2025, img: "ochenteros", role: { es: "Ensamble", en: "Ensemble" }, ensemble: true },
   { title: "Mi circo", year: 2024, img: "mi-circo", role: { es: "Ensamble", en: "Ensemble" }, ensemble: true },
 ]
@@ -21,43 +31,35 @@ const t = {
     lang: "es",
     other: { lang: "en", href: "/en", label: "EN", name: "English" },
     path: "/",
-    title: "Lucas Maidana, actor y desarrollador frontend",
-    description: "Obras, formación actoral y links de Lucas Maidana: actor en Fundación Skené y desarrollador frontend en Corrientes, Argentina.",
-    lead: "Actor y desarrollador frontend en Corrientes, Argentina.",
-    links: [
-      { href: "https://www.lucasmaidana.me/", label: "Portfolio de desarrollo", sub: "Proyectos, experiencia y CV" },
-      { href: "https://corrientesteatral.com.ar/", label: "Corrientes Teatral", sub: "La cartelera de teatro de Corrientes, hecha por mí" },
-      { href: "https://www.instagram.com/skene.teatro/", label: "Fundación Skené", sub: "@skene.teatro" },
-    ],
-    playsTitle: "Obras",
-    as: "como",
+    title: "Lucas Maidana, actor e ingeniero en sistemas de información",
+    description: "Experiencia en teatro, formación actoral y links de Lucas Maidana, actor e ingeniero en sistemas de información en Corrientes, Argentina.",
+    lead: "Actor e ingeniero en sistemas de información en Corrientes, Argentina.",
+    portfolio: { label: "Portfolio de ingeniero", sub: "Proyectos, experiencia y CV" },
+    theatreTitle: "Experiencia en teatro",
+    sheet: "Ver ficha de la obra",
     with: "Fundación Skené",
-    trainingTitle: "Formación",
+    trainingTitle: "Formación actoral",
     training: "Taller de formación actoral integral para adultos",
     since: "2024 – presente",
     photo: (p) => (p.ensemble ? `Lucas en ${p.title}` : `Lucas en ${p.title}, como ${p.role.es}`),
-    footer: "Ver mi portfolio de desarrollo",
+    footer: "Ver mi portfolio de ingeniero",
   },
   en: {
     lang: "en",
     other: { lang: "es", href: "/", label: "ES", name: "Español" },
     path: "/en",
-    title: "Lucas Maidana, actor and frontend developer",
-    description: "Plays, acting training and links of Lucas Maidana: actor at Fundación Skené and frontend developer in Corrientes, Argentina.",
-    lead: "Actor and frontend developer in Corrientes, Argentina.",
-    links: [
-      { href: "https://www.lucasmaidana.me/", label: "Developer portfolio", sub: "Projects, experience and resume" },
-      { href: "https://corrientesteatral.com.ar/", label: "Corrientes Teatral", sub: "The theatre listings of Corrientes, built by me" },
-      { href: "https://www.instagram.com/skene.teatro/", label: "Fundación Skené", sub: "@skene.teatro" },
-    ],
-    playsTitle: "Plays",
-    as: "as",
+    title: "Lucas Maidana, actor and information systems engineer",
+    description: "Theatre experience, acting training and links of Lucas Maidana, actor and information systems engineer in Corrientes, Argentina.",
+    lead: "Actor and information systems engineer in Corrientes, Argentina.",
+    portfolio: { label: "Engineering portfolio", sub: "Projects, experience and resume" },
+    theatreTitle: "Theatre experience",
+    sheet: "See the play's page",
     with: "Fundación Skené",
-    trainingTitle: "Training",
+    trainingTitle: "Acting training",
     training: "Comprehensive acting workshop for adults",
     since: "2024 – present",
     photo: (p) => (p.ensemble ? `Lucas in ${p.title}` : `Lucas in ${p.title}, as ${p.role.en}`),
-    footer: "See my developer portfolio",
+    footer: "See my engineering portfolio",
   },
 }
 
@@ -110,28 +112,28 @@ const page = (c) => `<!DOCTYPE html>
         <p class="ig__lead">${c.lead}</p>
       </header>
 
-      <ul class="ig__links">
-${c.links
-  .map(
-    (l) => `        <li>
-          <a href="${l.href}" target="_blank" rel="noopener">
-            <span class="ig__link-label">${l.label}</span>
-            <span class="ig__link-sub">${l.sub}</span>
-          </a>
-        </li>`
-  )
-  .join("\n")}
+      <a class="ig__primary" href="https://www.lucasmaidana.me/" target="_blank" rel="noopener">
+        <span class="ig__link-label">${c.portfolio.label}</span>
+        <span class="ig__link-sub">${c.portfolio.sub}</span>
+      </a>
+      <ul class="ig__social">
+${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopener">${ICONS[l.icon]}${l.label}</a></li>`).join("\n")}
       </ul>
 
-      <section aria-labelledby="plays-title">
-        <h2 id="plays-title">${c.playsTitle}</h2>
+      <section aria-labelledby="theatre-title">
+        <h2 id="theatre-title">${c.theatreTitle}</h2>
         <ul class="ig__plays">
 ${plays
   .map(
     (p, i) => `          <li class="ig__play">
             <img src="/img/teatro/${p.img}.webp" alt="${c.photo(p)}" width="800" height="1000"${i > 1 ? ' loading="lazy"' : ""} decoding="async" />
             <h3>${p.title}</h3>
-            <p>${p.ensemble ? p.role[c.lang] : `${c.as} ${p.role[c.lang]}`}<br /><span class="ig__meta">${p.year}, ${c.with}</span></p>
+            <p>${p.role[c.lang]}<br /><span class="ig__meta">${p.year}, ${c.with}</span></p>${
+              p.url
+                ? `
+            <a class="ig__sheet" href="${p.url}" target="_blank" rel="noopener">${c.sheet}<span class="sr-only">: ${p.title}</span></a>`
+                : ""
+            }
           </li>`
   )
   .join("\n")}
@@ -142,7 +144,7 @@ ${plays
         <h2 id="training-title">${c.trainingTitle}</h2>
         <div class="ig__training">
           <h3>${c.training}</h3>
-          <p><a href="https://www.instagram.com/skene.teatro/" target="_blank" rel="noopener">Fundación Skené</a>, ${c.since}</p>
+          <p>Fundación Skené, ${c.since}</p>
         </div>
       </section>
 

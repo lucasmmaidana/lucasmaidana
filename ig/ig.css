@@ -48,34 +48,60 @@
   color: var(--text-muted);
 }
 
-.ig__links {
+.ig__primary {
   display: grid;
+  gap: 0.15rem;
+  margin-top: 2rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  text-align: center;
+  transition: background-color 0.2s, transform 0.2s var(--ease);
+}
+.ig__primary:hover {
+  background: var(--accent-strong);
+  transform: translateY(-2px);
+}
+.ig__primary:active {
+  transform: scale(0.98);
+}
+.ig__social {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
-  margin: 2rem 0 0;
+  margin: 0.75rem 0 0;
   padding: 0;
   list-style: none;
 }
-.ig__links a {
-  display: grid;
-  gap: 0.15rem;
-  padding: 1rem 1.25rem;
+.ig__social a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--bg-elev);
-  text-align: center;
-  transition: border-color 0.2s, transform 0.2s var(--ease);
+  font-weight: 600;
+  transition: border-color 0.2s, color 0.2s, transform 0.2s var(--ease);
 }
-.ig__links li:first-child a {
-  background: var(--accent);
+.ig__social a:hover {
   border-color: var(--accent);
-  color: var(--accent-ink);
-}
-.ig__links a:hover {
-  border-color: var(--accent);
+  color: var(--accent);
   transform: translateY(-2px);
 }
-.ig__links a:active {
+.ig__social a:active {
   transform: scale(0.98);
+}
+.ig__social svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .ig__link-label {
   font-weight: 600;
@@ -126,6 +152,16 @@
 .ig__meta {
   color: var(--text-muted);
 }
+.ig__sheet {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding-block: 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 .ig__training {
   padding: 1.25rem 1.4rem;
@@ -139,11 +175,6 @@
 .ig__training p {
   margin: 0.4rem 0 0;
   color: var(--text-muted);
-}
-.ig__training a {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .ig__foot {
