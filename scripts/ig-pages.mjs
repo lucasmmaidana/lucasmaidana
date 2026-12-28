@@ -18,10 +18,11 @@ const ICONS = {
 }
 
 // Theatre credits, newest first. url: the play's page on Corrientes Teatral.
+// reel: /video/<reel>.mp4 (H.264, 720 wide) with its poster at /img/teatro/reel-<reel>.webp.
 const plays = [
   { title: "Corsarios", year: 2026, img: "corsarios", url: "https://corrientesteatral.com.ar/obras/corsarios", role: { es: "Jim Hawkins", en: "Jim Hawkins" } },
-  { title: "Che Amoa Memé", year: 2026, img: "che-amoa-meme", url: "https://corrientesteatral.com.ar/obras/che-amoa-meme", role: { es: "Pochy", en: "Pochy" } },
-  { title: "Tajy", year: 2026, img: "tajy", url: "https://corrientesteatral.com.ar/obras/tajy", role: { es: "Sr. Building", en: "Mr. Building" } },
+  { title: "Che Amoa Memé", year: 2026, img: "che-amoa-meme", reel: "che-amoa-meme", url: "https://corrientesteatral.com.ar/obras/che-amoa-meme", role: { es: "Pochy", en: "Pochy" } },
+  { title: "Tajy", year: 2026, img: "tajy", reel: "tajy", url: "https://corrientesteatral.com.ar/obras/tajy", role: { es: "Sr. Building", en: "Mr. Building" } },
   { title: "Ochenteros", year: 2025, img: "ochenteros", role: { es: "Ensamble", en: "Ensemble" }, ensemble: true },
   { title: "Mi circo", year: 2024, img: "mi-circo", role: { es: "Ensamble", en: "Ensemble" }, ensemble: true },
 ]
@@ -37,6 +38,9 @@ const t = {
     portfolio: { label: "Portfolio de ingeniero", sub: "Proyectos, experiencia y CV" },
     theatreTitle: "Experiencia en teatro",
     sheet: "Ver ficha de la obra",
+    reel: "Ver reel",
+    close: "Cerrar",
+    reelOf: (p) => `Reel de ${p.title}`,
     with: "Fundación Skené",
     trainingTitle: "Formación actoral",
     training: "Taller de formación actoral integral para adultos",
@@ -54,6 +58,9 @@ const t = {
     portfolio: { label: "Engineering portfolio", sub: "Projects, experience and resume" },
     theatreTitle: "Theatre experience",
     sheet: "See the play's page",
+    reel: "Watch reel",
+    close: "Close",
+    reelOf: (p) => `${p.title} reel`,
     with: "Fundación Skené",
     trainingTitle: "Acting training",
     training: "Comprehensive acting workshop for adults",
@@ -129,9 +136,20 @@ ${plays
             <img src="/img/teatro/${p.img}.webp" alt="${c.photo(p)}" width="800" height="1000"${i > 1 ? ' loading="lazy"' : ""} decoding="async" />
             <h3>${p.title}</h3>
             <p>${p.role[c.lang]}<br /><span class="ig__meta">${p.year}, ${c.with}</span></p>${
+              p.reel || p.url
+                ? `
+            <div class="ig__actions">${
+              p.reel
+                ? `
+              <a class="ig__reel" href="/video/${p.reel}.mp4" data-reel="${p.reel}" data-label="${c.reelOf(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>${c.reel}<span class="sr-only">: ${p.title}</span></a>`
+                : ""
+            }${
               p.url
                 ? `
-            <a class="ig__sheet" href="${p.url}" target="_blank" rel="noopener">${c.sheet}<span class="sr-only">: ${p.title}</span></a>`
+              <a class="ig__sheet" href="${p.url}" target="_blank" rel="noopener">${c.sheet}<span class="sr-only">: ${p.title}</span></a>`
+                : ""
+            }
+            </div>`
                 : ""
             }
           </li>`
@@ -148,10 +166,40 @@ ${plays
         </div>
       </section>
 
+      <dialog class="ig__dialog" id="reel-dialog">
+        <video controls playsinline preload="none"></video>
+        <form method="dialog"><button class="ig__close" type="submit">${c.close}</button></form>
+      </dialog>
+
       <footer class="ig__foot">
         <a class="btn btn--ghost" href="https://www.lucasmaidana.me/" target="_blank" rel="noopener">${c.footer}</a>
       </footer>
     </main>
+    <script>
+      // Reels open in a dialog; without JS the link plays the file directly.
+      const dialog = document.getElementById("reel-dialog")
+      const video = dialog.querySelector("video")
+      document.querySelectorAll("[data-reel]").forEach((link) => {
+        link.addEventListener("click", (event) => {
+          event.preventDefault()
+          const name = link.dataset.reel
+          video.poster = "/img/teatro/reel-" + name + ".webp"
+          video.src = "/video/" + name + ".mp4"
+          dialog.setAttribute("aria-label", link.dataset.label)
+          dialog.showModal()
+          video.play().catch(() => {})
+          if (window.gtag) gtag("event", "play_reel", { reel: name })
+        })
+      })
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close()
+      })
+      dialog.addEventListener("close", () => {
+        video.pause()
+        video.removeAttribute("src")
+        video.load()
+      })
+    </script>
   </body>
 </html>
 `

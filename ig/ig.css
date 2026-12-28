@@ -152,9 +152,38 @@
 .ig__meta {
   color: var(--text-muted);
 }
+.ig__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin-top: 0.6rem;
+}
+.ig__reel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem 0.45rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background-color 0.2s, transform 0.2s var(--ease);
+}
+.ig__reel:hover {
+  background: var(--accent-strong);
+}
+.ig__reel:active {
+  transform: scale(0.96);
+}
+.ig__reel svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
 .ig__sheet {
   display: inline-block;
-  margin-top: 0.4rem;
   padding-block: 0.2rem;
   font-size: 0.9rem;
   font-weight: 600;
@@ -181,4 +210,44 @@
   display: flex;
   justify-content: center;
   margin-top: 3rem;
+}
+
+.ig__dialog {
+  width: min(100% - 2rem, 24rem);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  color: var(--text);
+  overflow: hidden;
+}
+.ig__dialog::backdrop {
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(6px);
+}
+.ig__dialog video {
+  display: block;
+  width: 100%;
+  max-height: 78svh;
+  aspect-ratio: 9 / 16;
+  background: var(--surface);
+}
+.ig__dialog form {
+  display: flex;
+  justify-content: center;
+  padding: 0.75rem;
+}
+.ig__close {
+  min-height: 2.75rem;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: 600 0.95rem/1 var(--font-body);
+  cursor: pointer;
+}
+.ig__close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }

@@ -63,19 +63,27 @@
             <img src="/img/teatro/corsarios.webp" alt="Lucas en Corsarios, como Jim Hawkins" width="800" height="1000" decoding="async" />
             <h3>Corsarios</h3>
             <p>Jim Hawkins<br /><span class="ig__meta">2026, Fundación Skené</span></p>
-            <a class="ig__sheet" href="https://corrientesteatral.com.ar/obras/corsarios" target="_blank" rel="noopener">Ver ficha de la obra<span class="sr-only">: Corsarios</span></a>
+            <div class="ig__actions">
+              <a class="ig__sheet" href="https://corrientesteatral.com.ar/obras/corsarios" target="_blank" rel="noopener">Ver ficha de la obra<span class="sr-only">: Corsarios</span></a>
+            </div>
           </li>
           <li class="ig__play">
             <img src="/img/teatro/che-amoa-meme.webp" alt="Lucas en Che Amoa Memé, como Pochy" width="800" height="1000" decoding="async" />
             <h3>Che Amoa Memé</h3>
             <p>Pochy<br /><span class="ig__meta">2026, Fundación Skené</span></p>
-            <a class="ig__sheet" href="https://corrientesteatral.com.ar/obras/che-amoa-meme" target="_blank" rel="noopener">Ver ficha de la obra<span class="sr-only">: Che Amoa Memé</span></a>
+            <div class="ig__actions">
+              <a class="ig__reel" href="/video/che-amoa-meme.mp4" data-reel="che-amoa-meme" data-label="Reel de Che Amoa Memé"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>Ver reel<span class="sr-only">: Che Amoa Memé</span></a>
+              <a class="ig__sheet" href="https://corrientesteatral.com.ar/obras/che-amoa-meme" target="_blank" rel="noopener">Ver ficha de la obra<span class="sr-only">: Che Amoa Memé</span></a>
+            </div>
           </li>
           <li class="ig__play">
             <img src="/img/teatro/tajy.webp" alt="Lucas en Tajy, como Sr. Building" width="800" height="1000" loading="lazy" decoding="async" />
             <h3>Tajy</h3>
             <p>Sr. Building<br /><span class="ig__meta">2026, Fundación Skené</span></p>
-            <a class="ig__sheet" href="https://corrientesteatral.com.ar/obras/tajy" target="_blank" rel="noopener">Ver ficha de la obra<span class="sr-only">: Tajy</span></a>
+            <div class="ig__actions">
+              <a class="ig__reel" href="/video/tajy.mp4" data-reel="tajy" data-label="Reel de Tajy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>Ver reel<span class="sr-only">: Tajy</span></a>
+              <a class="ig__sheet" href="https://corrientesteatral.com.ar/obras/tajy" target="_blank" rel="noopener">Ver ficha de la obra<span class="sr-only">: Tajy</span></a>
+            </div>
           </li>
           <li class="ig__play">
             <img src="/img/teatro/ochenteros.webp" alt="Lucas en Ochenteros" width="800" height="1000" loading="lazy" decoding="async" />
@@ -98,9 +106,39 @@
         </div>
       </section>
 
+      <dialog class="ig__dialog" id="reel-dialog">
+        <video controls playsinline preload="none"></video>
+        <form method="dialog"><button class="ig__close" type="submit">Cerrar</button></form>
+      </dialog>
+
       <footer class="ig__foot">
         <a class="btn btn--ghost" href="https://www.lucasmaidana.me/" target="_blank" rel="noopener">Ver mi portfolio de ingeniero</a>
       </footer>
     </main>
+    <script>
+      // Reels open in a dialog; without JS the link plays the file directly.
+      const dialog = document.getElementById("reel-dialog")
+      const video = dialog.querySelector("video")
+      document.querySelectorAll("[data-reel]").forEach((link) => {
+        link.addEventListener("click", (event) => {
+          event.preventDefault()
+          const name = link.dataset.reel
+          video.poster = "/img/teatro/reel-" + name + ".webp"
+          video.src = "/video/" + name + ".mp4"
+          dialog.setAttribute("aria-label", link.dataset.label)
+          dialog.showModal()
+          video.play().catch(() => {})
+          if (window.gtag) gtag("event", "play_reel", { reel: name })
+        })
+      })
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close()
+      })
+      dialog.addEventListener("close", () => {
+        video.pause()
+        video.removeAttribute("src")
+        video.load()
+      })
+    </script>
   </body>
 </html>
