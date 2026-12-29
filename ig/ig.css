@@ -121,34 +121,6 @@
   margin-bottom: 1.25rem;
 }
 
-.ig__plays {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ig__play:first-child {
-  grid-column: 1 / -1;
-}
-.ig__play img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  border-radius: calc(var(--radius) * 0.75);
-  background: var(--surface);
-}
-.ig__play h3 {
-  margin-top: 0.75rem;
-  font-size: 1.2rem;
-}
-.ig__play p {
-  margin: 0.2rem 0 0;
-  font-size: 0.95rem;
-  color: var(--text);
-}
 .ig__meta {
   color: var(--text-muted);
 }
@@ -250,4 +222,73 @@
 .ig__close:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+/* ---------- Theatre credits as stacking cards ----------
+   Each card sticks 16px lower than the previous one so the edges of the
+   earlier cards stay visible. Same height for all: the last card's top
+   (1rem + 4 x 16px = 80px) plus its height (30rem) fits a 600px screen. */
+.ig__stack {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ig__card {
+  position: sticky;
+  top: calc(1rem + var(--i) * 16px);
+  display: flex;
+  flex-direction: column;
+  height: 30rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  overflow: hidden;
+}
+/* The card holding keyboard focus rises above the ones stacked on it. */
+.ig__card:focus-within {
+  z-index: 1;
+}
+.ig__card-media {
+  flex: 1;
+  min-height: 0;
+  background: var(--surface);
+}
+.ig__card-media img,
+.ig__card-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+.ig__card-body {
+  padding: 1rem 1.25rem 1.1rem;
+  border-top: 1px solid var(--border);
+}
+.ig__card-body h3 {
+  font-size: 1.35rem;
+}
+.ig__card-body p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  margin: 0.2rem 0 0;
+  font-size: 0.95rem;
+}
+.ig__card-body .ig__actions {
+  margin-top: 0.7rem;
+}
+
+/* Reduced motion or a short screen: a plain list, one card under the other. */
+@media (prefers-reduced-motion: reduce), (max-height: 599px) {
+  .ig__card {
+    position: static;
+    height: auto;
+  }
+  .ig__card-media {
+    flex: none;
+    aspect-ratio: 4 / 5;
+  }
 }

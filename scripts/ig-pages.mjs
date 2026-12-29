@@ -38,7 +38,7 @@ const t = {
     portfolio: { label: "Portfolio de ingeniero", sub: "Proyectos, experiencia y CV" },
     theatreTitle: "Experiencia en teatro",
     sheet: "Ver ficha de la obra",
-    reel: "Ver reel",
+    reel: "Ver con sonido",
     close: "Cerrar",
     reelOf: (p) => `Reel de ${p.title}`,
     with: "Fundación Skené",
@@ -58,7 +58,7 @@ const t = {
     portfolio: { label: "Engineering portfolio", sub: "Projects, experience and resume" },
     theatreTitle: "Theatre experience",
     sheet: "See the play's page",
-    reel: "Watch reel",
+    reel: "Watch with sound",
     close: "Close",
     reelOf: (p) => `${p.title} reel`,
     with: "Fundación Skené",
@@ -129,33 +129,42 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
 
       <section aria-labelledby="theatre-title">
         <h2 id="theatre-title">${c.theatreTitle}</h2>
-        <ul class="ig__plays">
+        <ol class="ig__stack">
 ${plays
   .map(
-    (p, i) => `          <li class="ig__play">
-            <img src="/img/teatro/${p.img}.webp" alt="${c.photo(p)}" width="800" height="1000"${i > 1 ? ' loading="lazy"' : ""} decoding="async" />
-            <h3>${p.title}</h3>
-            <p>${p.role[c.lang]}<br /><span class="ig__meta">${p.year}, ${c.with}</span></p>${
-              p.reel || p.url
-                ? `
-            <div class="ig__actions">${
+    (p, i) => `          <li class="ig__card" style="--i: ${i}">
+            <div class="ig__card-media">${
               p.reel
                 ? `
-              <a class="ig__reel" href="/video/${p.reel}.mp4" data-reel="${p.reel}" data-label="${c.reelOf(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>${c.reel}<span class="sr-only">: ${p.title}</span></a>`
-                : ""
-            }${
-              p.url
-                ? `
-              <a class="ig__sheet" href="${p.url}" target="_blank" rel="noopener">${c.sheet}<span class="sr-only">: ${p.title}</span></a>`
-                : ""
+              <video muted loop playsinline preload="none" poster="/img/teatro/${p.img}.webp" data-autoplay="/video/${p.reel}.mp4" aria-label="${c.reelOf(p)}"></video>`
+                : `
+              <img src="/img/teatro/${p.img}.webp" alt="${c.photo(p)}" width="800" height="1000"${i > 1 ? ' loading="lazy"' : ""} decoding="async" />`
             }
-            </div>`
-                : ""
-            }
+            </div>
+            <div class="ig__card-body">
+              <h3>${p.title}</h3>
+              <p>${p.role[c.lang]}<span class="ig__meta">${p.year}, ${c.with}</span></p>${
+                p.reel || p.url
+                  ? `
+              <div class="ig__actions">${
+                p.reel
+                  ? `
+                <a class="ig__reel" href="/video/${p.reel}.mp4" data-reel="${p.reel}" data-label="${c.reelOf(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>${c.reel}<span class="sr-only">: ${p.title}</span></a>`
+                  : ""
+              }${
+                p.url
+                  ? `
+                <a class="ig__sheet" href="${p.url}" target="_blank" rel="noopener">${c.sheet}<span class="sr-only">: ${p.title}</span></a>`
+                  : ""
+              }
+              </div>`
+                  : ""
+              }
+            </div>
           </li>`
   )
   .join("\n")}
-        </ul>
+        </ol>
       </section>
 
       <section aria-labelledby="training-title">
@@ -186,6 +195,7 @@ ${plays
           video.poster = "/img/teatro/reel-" + name + ".webp"
           video.src = "/video/" + name + ".mp4"
           dialog.setAttribute("aria-label", link.dataset.label)
+          document.querySelectorAll("video[data-autoplay]").forEach((clip) => clip.pause())
           dialog.showModal()
           video.play().catch(() => {})
           if (window.gtag) gtag("event", "play_reel", { reel: name })
@@ -199,6 +209,45 @@ ${plays
         video.removeAttribute("src")
         video.load()
       })
+
+      // Card reels: muted autoplay while the card is on screen and not covered by
+      // the next card. Skipped when the visitor asks for reduced motion.
+      const stillPlease = matchMedia("(prefers-reduced-motion: reduce)")
+      const cards = [...document.querySelectorAll(".ig__card")]
+      const inView = new Set()
+      const update = () => {
+        cards.forEach((card, i) => {
+          const clip = card.querySelector("video[data-autoplay]")
+          if (!clip) return
+          const next = cards[i + 1]
+          const covered = next && next.getBoundingClientRect().top < card.getBoundingClientRect().top + card.offsetHeight * 0.5
+          if (inView.has(card) && !covered && !stillPlease.matches && !dialog.open) {
+            if (!clip.src) clip.src = clip.dataset.autoplay
+            clip.play().catch(() => {})
+          } else {
+            clip.pause()
+          }
+        })
+      }
+      const watcher = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => (e.isIntersecting ? inView.add(e.target) : inView.delete(e.target)))
+          update()
+        },
+        { threshold: 0.4 }
+      )
+      cards.forEach((card) => watcher.observe(card))
+      let queued = false
+      addEventListener("scroll", () => {
+        if (queued) return
+        queued = true
+        requestAnimationFrame(() => {
+          queued = false
+          update()
+        })
+      }, { passive: true })
+      stillPlease.addEventListener("change", update)
+      dialog.addEventListener("close", update)
     </script>
   </body>
 </html>
