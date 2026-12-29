@@ -230,17 +230,24 @@
    a fixed-height caption. The card narrows on short screens so that the last
    one (stuck at 1rem + 4 x 16px = 5rem) still fits: on a 600px screen too. */
 .ig__stack {
-  --caption: 10rem;
+  --caption: 8.2rem;
   display: grid;
   gap: 1.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  container-type: inline-size;
 }
+/* Every card is as tall as a 4:5 photo plus the caption allowance. The photo
+   takes whatever the caption leaves, so a card without links has no gap. */
 .ig__card {
+  --w: min(100cqw, calc((100svh - 6rem - var(--caption)) * 0.8));
   position: sticky;
   top: calc(1rem + var(--i) * 16px);
-  width: min(100%, calc((100svh - 6rem - var(--caption)) * 0.8));
+  display: flex;
+  flex-direction: column;
+  width: var(--w);
+  height: calc(var(--w) * 1.25 + var(--caption));
   margin-inline: auto;
   container: card / inline-size;
   border: 1px solid var(--border-strong);
@@ -255,7 +262,8 @@
 .ig__card-media {
   position: relative;
   display: block;
-  aspect-ratio: 4 / 5;
+  flex: 1;
+  min-height: 0;
   background: var(--surface);
 }
 .ig__card-media img,
@@ -279,10 +287,9 @@ a.ig__card-media {
   cursor: pointer;
 }
 .ig__card-body {
-  height: var(--caption);
   padding: 0.9rem 1rem;
   border-top: 1px solid var(--border);
-  overflow: hidden;
+  flex: none;
 }
 .ig__card-body h3 {
   font-size: 1.35rem;
@@ -319,8 +326,10 @@ a.ig__card-media {
   .ig__card {
     position: static;
     width: 100%;
-  }
-  .ig__card-body {
     height: auto;
+  }
+  .ig__card-media {
+    flex: none;
+    aspect-ratio: 4 / 5;
   }
 }
