@@ -24,6 +24,11 @@ const log = [
   { title: "Tick, tick... boom!", venue: "Paseo La Plaza", date: "2023-05", stars: 5 },
   { title: "Papá por siempre", venue: "Teatro Liceo", date: "2026-02", stars: 3, poster: { slug: "papa-por-siempre", w: 1440, h: 500 } },
   { title: "Cuando Frank conoció a Carlitos", venue: "Teatro Multitabarís", date: "2026-03", stars: 5, poster: { slug: "cuando-frank-conocio-a-carlitos", w: 807, h: 360 } },
+  { title: "Company", venue: "Teatro El Nacional", date: "2026-03", stars: 5, poster: { slug: "company", w: 1440, h: 500 } },
+  { title: "Anastasia", venue: "Teatro Astral", date: "2026-05", stars: 5, poster: { slug: "anastasia", w: 1440, h: 500 } },
+  { title: "Annie", venue: "Teatro Broadway", date: "2026-05", stars: 4, poster: { slug: "annie", w: 1440, h: 500 } },
+  { title: "Invasiones I", venue: "Teatro San Martín", date: "2026-05", stars: 4.5, poster: { slug: "invasiones-i", w: 960, h: 400 } },
+  { title: "Hairspray", venue: "Teatro Coliseo", date: "2026-05", stars: 5, poster: { slug: "hairspray", w: 960, h: 400 } },
   { title: "Esperando la carroza", venue: "Teatro Broadway", date: "2025-03", stars: 2.5, poster: { slug: "esperando-la-carroza", w: 1440, h: 500 } },
 ]
 
