@@ -112,20 +112,30 @@ const page = (c) => `<!DOCTYPE html>
   </head>
   <body class="ig">
     <main class="ig__wrap">
-      <header class="ig__head">
-        <a class="ig__lang" href="${c.other.href}" hreflang="${c.other.lang}" lang="${c.other.lang}" aria-label="${c.other.name}">${c.other.label}</a>
-        <img class="ig__avatar" src="/img/profile.webp" alt="" width="320" height="320" />
-        <h1>Lucas Maidana</h1>
-        <p class="ig__lead">${c.lead}</p>
-      </header>
+      <div class="ig__side">
+        <header class="ig__head">
+          <a class="ig__lang" href="${c.other.href}" hreflang="${c.other.lang}" lang="${c.other.lang}" aria-label="${c.other.name}">${c.other.label}</a>
+          <img class="ig__avatar" src="/img/profile.webp" alt="" width="320" height="320" />
+          <h1>Lucas Maidana</h1>
+          <p class="ig__lead">${c.lead}</p>
+        </header>
 
-      <a class="ig__primary" href="https://www.lucasmaidana.me/" target="_blank" rel="noopener">
-        <span class="ig__link-label">${c.portfolio.label}</span>
-        <span class="ig__link-sub">${c.portfolio.sub}</span>
-      </a>
-      <ul class="ig__social">
-${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopener">${ICONS[l.icon]}${l.label}</a></li>`).join("\n")}
-      </ul>
+        <a class="ig__primary" href="https://www.lucasmaidana.me/" target="_blank" rel="noopener">
+          <span class="ig__link-label">${c.portfolio.label}</span>
+          <span class="ig__link-sub">${c.portfolio.sub}</span>
+        </a>
+        <ul class="ig__social">
+  ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopener">${ICONS[l.icon]}${l.label}</a></li>`).join("\n")}
+        </ul>
+
+        <section aria-labelledby="training-title">
+          <h2 id="training-title">${c.trainingTitle}</h2>
+          <div class="ig__training">
+            <h3>${c.training}</h3>
+            <p>Fundación Skené, ${c.since}</p>
+          </div>
+        </section>
+      </div>
 
       <section aria-labelledby="theatre-title">
         <h2 id="theatre-title">${c.theatreTitle}</h2>
@@ -169,14 +179,6 @@ ${plays
         </ol>
       </section>
 
-      <section aria-labelledby="training-title">
-        <h2 id="training-title">${c.trainingTitle}</h2>
-        <div class="ig__training">
-          <h3>${c.training}</h3>
-          <p>Fundación Skené, ${c.since}</p>
-        </div>
-      </section>
-
       <dialog class="ig__dialog" id="reel-dialog">
         <video controls playsinline preload="none"></video>
         <form method="dialog"><button class="ig__close" type="submit">${c.close}</button></form>
@@ -217,7 +219,24 @@ ${plays
       const stillPlease = matchMedia("(prefers-reduced-motion: reduce)")
       const cards = [...document.querySelectorAll(".ig__card")]
       const inView = new Set()
+      // Depth: each card shrinks a little for every card that slides over it,
+      // so the pile reads as cards stacked away from the viewer.
+      const stacked = () => getComputedStyle(cards[0]).position === "sticky"
+      const depth = () => {
+        if (!stacked()) return cards.forEach((card) => card.style.removeProperty("--depth"))
+        const tops = cards.map((card) => card.getBoundingClientRect().top)
+        cards.forEach((card, i) => {
+          const pin = parseFloat(getComputedStyle(card).top)
+          let d = 0
+          for (let j = i + 1; j < cards.length; j++) {
+            const pinJ = parseFloat(getComputedStyle(cards[j]).top)
+            d += Math.min(1, Math.max(0, 1 - (tops[j] - pinJ) / card.offsetHeight))
+          }
+          card.style.setProperty("--depth", d.toFixed(3))
+        })
+      }
       const update = () => {
+        depth()
         cards.forEach((card, i) => {
           const clip = card.querySelector("video[data-autoplay]")
           if (!clip) return
@@ -252,6 +271,7 @@ ${plays
         })
       }, { passive: true })
       stillPlease.addEventListener("change", update)
+      addEventListener("resize", update)
       dialog.addEventListener("close", update)
     </script>
   </body>

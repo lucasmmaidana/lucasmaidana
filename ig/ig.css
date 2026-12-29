@@ -1,9 +1,22 @@
 /* ig.lucasmaidana.me: Instagram bio page. Builds on /styles.css tokens. */
 
 .ig__wrap {
+  display: flex;
+  flex-direction: column;
   width: min(100% - 2.5rem, 34rem);
   margin-inline: auto;
   padding-block: 2.5rem 3rem;
+}
+/* On a phone the side column melts into the page: training goes after the
+   theatre credits, then the footer. It has no links, so focus order holds. */
+.ig__side {
+  display: contents;
+}
+.ig__side > section {
+  order: 2;
+}
+.ig__foot {
+  order: 3;
 }
 
 .ig__head {
@@ -258,6 +271,13 @@
 /* The card holding keyboard focus rises above the ones stacked on it. */
 .ig__card:focus-within {
   z-index: 1;
+  transform: none;
+}
+/* Cards covered by later ones shrink from the top edge (--depth is set by the
+   page script: 1 for each card fully over this one). */
+.ig__card {
+  transform: scale(calc(1 - var(--depth, 0) * 0.05));
+  transform-origin: 50% 0;
 }
 .ig__card-media {
   position: relative;
@@ -327,9 +347,44 @@ a.ig__card-media {
     position: static;
     width: 100%;
     height: auto;
+    transform: none;
   }
   .ig__card-media {
     flex: none;
     aspect-ratio: 4 / 5;
+  }
+}
+
+/* ---------- Desktop: two columns ----------
+   Left: header, links and training, held in place. Right: the card stack.
+   The footer button repeats the portfolio link the left column already has. */
+@media (min-width: 60rem) {
+  .ig__wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 30rem);
+    justify-content: center;
+    align-items: start;
+    column-gap: clamp(3rem, 6vw, 6rem);
+    width: min(100% - 4rem, 64rem);
+    padding-block: 3.5rem 4rem;
+  }
+  .ig__side {
+    display: block;
+  }
+  .ig__wrap > section {
+    margin-top: 0;
+  }
+  .ig__foot {
+    display: none;
+  }
+  .ig__card {
+    margin-inline: 0;
+  }
+}
+/* Hold the left column only where it fits on screen. */
+@media (min-width: 60rem) and (min-height: 46rem) {
+  .ig__side {
+    position: sticky;
+    top: 3.5rem;
   }
 }
