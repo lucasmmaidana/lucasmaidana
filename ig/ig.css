@@ -268,8 +268,10 @@
   background: var(--bg-elev);
   overflow: hidden;
 }
-/* The card holding keyboard focus rises above the ones stacked on it. */
-.ig__card:focus-within {
+/* The card holding keyboard focus rises above the ones stacked on it. Only
+   keyboard focus: a tap leaves focus behind, and that card would then cover
+   the next ones while scrolling. */
+.ig__card:has(:focus-visible) {
   z-index: 1;
   transform: none;
 }
