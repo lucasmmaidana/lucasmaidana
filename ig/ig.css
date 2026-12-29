@@ -424,6 +424,14 @@ a.ig__slide:focus-visible {
 .ig__nav:disabled {
   visibility: hidden;
 }
+.ig__slide[hidden],
+.ig__dots span[hidden] {
+  display: none;
+}
+/* A reel card shows no carousel controls until its photo joins as slide 2. */
+.ig__card-media[data-single] :is(.ig__count, .ig__dots, .ig__nav) {
+  display: none;
+}
 .ig__card-body {
   padding: 0.9rem 1rem;
   border-top: 1px solid var(--border);

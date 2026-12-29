@@ -25,7 +25,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600&display=swap"
     />
     <link rel="stylesheet" href="/styles.css?v=99e07831" />
-    <link rel="stylesheet" href="/ig/ig.css?v=7f08d944" />
+    <link rel="stylesheet" href="/ig/ig.css?v=8b2c1d63" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-8P429N2KL8"></script>
@@ -111,13 +111,20 @@
             </div>
           </li>
           <li class="ig__card" style="--i: 1">
-            <div class="ig__card-media">
-            <div class="ig__slides">
+            <div class="ig__card-media" data-single>
+            <div class="ig__slides" role="group" aria-label="Fotos de Che Amoa Memé">
               <a class="ig__slide" href="/video/che-amoa-meme.mp4" data-reel="che-amoa-meme" data-label="Reel de Che Amoa Memé" tabindex="-1" aria-hidden="true">
                 <img src="/img/teatro/che-amoa-meme.webp" alt="" width="800" height="1000" decoding="async" />
                 <video muted loop playsinline preload="none" data-autoplay="/video/che-amoa-meme.mp4"></video>
               </a>
+              <div class="ig__slide" hidden>
+                <img src="/img/teatro/che-amoa-meme.webp" alt="Lucas en Che Amoa Memé, como Pochy" width="800" height="1000" loading="lazy" decoding="async" />
+              </div>
             </div>
+            <span class="ig__count" aria-hidden="true">1/1</span>
+            <button class="ig__nav ig__nav--prev" type="button" tabindex="-1" aria-hidden="true" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="ig__nav ig__nav--next" type="button" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            <div class="ig__dots" aria-hidden="true"><span class="is-on"></span><span hidden></span></div>
           </div>
             <div class="ig__card-body">
               <h3>Che Amoa Memé</h3>
@@ -129,13 +136,20 @@
             </div>
           </li>
           <li class="ig__card" style="--i: 2">
-            <div class="ig__card-media">
-            <div class="ig__slides">
+            <div class="ig__card-media" data-single>
+            <div class="ig__slides" role="group" aria-label="Fotos de Tajy">
               <a class="ig__slide" href="/video/tajy.mp4" data-reel="tajy" data-label="Reel de Tajy" tabindex="-1" aria-hidden="true">
                 <img src="/img/teatro/tajy.webp" alt="" width="800" height="1000" loading="lazy" decoding="async" />
                 <video muted loop playsinline preload="none" data-autoplay="/video/tajy.mp4"></video>
               </a>
+              <div class="ig__slide" hidden>
+                <img src="/img/teatro/tajy.webp" alt="Lucas en Tajy, como Sr. Building" width="800" height="1000" loading="lazy" decoding="async" />
+              </div>
             </div>
+            <span class="ig__count" aria-hidden="true">1/1</span>
+            <button class="ig__nav ig__nav--prev" type="button" tabindex="-1" aria-hidden="true" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="ig__nav ig__nav--next" type="button" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            <div class="ig__dots" aria-hidden="true"><span class="is-on"></span><span hidden></span></div>
           </div>
             <div class="ig__card-body">
               <h3>Tajy</h3>
@@ -176,6 +190,9 @@
                 <img src="/img/teatro/mi-circo.webp" alt="" width="800" height="1000" loading="lazy" decoding="async" />
                 <video muted loop playsinline preload="none" data-autoplay="/video/mi-circo.mp4"></video>
               </a>
+              <div class="ig__slide" hidden>
+                <img src="/img/teatro/mi-circo.webp" alt="Lucas en Mi circo" width="800" height="1000" loading="lazy" decoding="async" />
+              </div>
               <div class="ig__slide">
                 <img src="/img/teatro/mi-circo-2.webp" alt="Lucas en Mi circo" width="800" height="1000" loading="lazy" decoding="async" />
               </div>
@@ -183,7 +200,7 @@
             <span class="ig__count" aria-hidden="true">1/2</span>
             <button class="ig__nav ig__nav--prev" type="button" tabindex="-1" aria-hidden="true" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
             <button class="ig__nav ig__nav--next" type="button" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-            <div class="ig__dots" aria-hidden="true"><span class="is-on"></span><span></span></div>
+            <div class="ig__dots" aria-hidden="true"><span class="is-on"></span><span hidden></span><span></span></div>
           </div>
             <div class="ig__card-body">
               <h3>Mi circo</h3>
@@ -232,21 +249,24 @@
       })
 
       // Carousels: swipe, arrow keys or the arrow buttons; dots and count follow.
-      const current = (track) => track.children[Math.round(track.scrollLeft / track.clientWidth)] || track.children[0]
+      const visibleSlides = (track) => [...track.children].filter((slide) => !slide.hidden)
+      const current = (track) => {
+        const list = visibleSlides(track)
+        return list[Math.round(track.scrollLeft / track.clientWidth)] || list[0]
+      }
       document.querySelectorAll(".ig__slides").forEach((track) => {
         const box = track.parentElement
-        const dots = box.querySelectorAll(".ig__dots span")
-        if (!dots.length) return
         const count = box.querySelector(".ig__count")
+        if (!count) return
         const prev = box.querySelector(".ig__nav--prev")
         const next = box.querySelector(".ig__nav--next")
-        const total = track.children.length
         let shown = 0
-        const sync = () => {
+        const sync = (force) => {
+          const total = visibleSlides(track).length
           const n = Math.min(total - 1, Math.max(0, Math.round(track.scrollLeft / track.clientWidth)))
-          if (n === shown) return
+          if (n === shown && force !== true) return
           shown = n
-          dots.forEach((dot, k) => dot.classList.toggle("is-on", k === n))
+          box.querySelectorAll(".ig__dots span:not([hidden])").forEach((dot, k) => dot.classList.toggle("is-on", k === n))
           count.textContent = n + 1 + "/" + total
           prev.disabled = n === 0
           next.disabled = n === total - 1
@@ -255,6 +275,15 @@
         track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true })
         prev.addEventListener("click", () => track.scrollBy({ left: -track.clientWidth }))
         next.addEventListener("click", () => track.scrollBy({ left: track.clientWidth }))
+        // Once the reel plays, its photo becomes the second slide.
+        box.revealPhoto = () => {
+          box.querySelectorAll("[hidden]").forEach((el) => (el.hidden = false))
+          if (box.hasAttribute("data-single")) {
+            box.removeAttribute("data-single")
+            track.tabIndex = 0
+          }
+          sync(true)
+        }
       })
 
       // Card reels: muted autoplay while the card is on screen and not covered by
@@ -288,7 +317,15 @@
           card.querySelectorAll("video[data-autoplay]").forEach((clip) => {
             if (live && clip.parentElement === shown) {
               if (!clip.src) {
-                clip.addEventListener("playing", () => clip.parentElement.classList.add("is-playing"), { once: true })
+                clip.addEventListener(
+                  "playing",
+                  () => {
+                    clip.parentElement.classList.add("is-playing")
+                    const box = clip.closest(".ig__card-media")
+                    if (box.revealPhoto) box.revealPhoto()
+                  },
+                  { once: true }
+                )
                 clip.src = clip.dataset.autoplay
               }
               clip.play().catch(() => {})

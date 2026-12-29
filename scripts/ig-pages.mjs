@@ -40,15 +40,18 @@ const NEXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"
 
 // The card's photo area: one slide, or a swipeable carousel with dots.
 function carousel(p, i, c) {
-  const slides = [{ img: p.img, reel: p.reel, main: true }, ...(p.media || [])]
+  // With a reel, the main photo waits as a hidden second slide: the page script
+  // shows it once the reel is playing in the first slide.
+  const slides = [{ img: p.img, reel: p.reel, main: true }, ...(p.reel ? [{ img: p.img, later: true }] : []), ...(p.media || [])]
   const lazy = (n) => (i > 1 || n > 0 ? ' loading="lazy"' : "")
+  const hide = (m) => (m.later ? " hidden" : "")
   const slide = (m, n) =>
     m.reel
       ? `<a class="ig__slide" href="/video/${m.reel}.mp4" data-reel="${m.reel}" data-label="${c.reelOf(p)}"${m.main ? ' tabindex="-1" aria-hidden="true"' : ` aria-label="${c.reelOf(p)}"`}>
                 <img src="/img/teatro/${m.img || "reel-" + m.reel}.webp" alt="" width="800" height="1000"${lazy(n)} decoding="async" />
                 <video muted loop playsinline preload="none" data-autoplay="/video/${m.reel}.mp4"></video>
               </a>`
-      : `<div class="ig__slide">
+      : `<div class="ig__slide"${hide(m)}>
                 <img src="/img/teatro/${m.img}.webp" alt="${c.photo(p)}" width="800" height="1000"${lazy(n)} decoding="async" />
               </div>`
   if (slides.length === 1)
@@ -57,14 +60,15 @@ function carousel(p, i, c) {
               ${slide(slides[0], 0)}
             </div>
           </div>`
-  return `<div class="ig__card-media">
-            <div class="ig__slides" tabindex="0" role="group" aria-label="${c.gallery(p)}">
+  const visible = slides.filter((m) => !m.later).length
+  return `<div class="ig__card-media"${visible === 1 ? " data-single" : ""}>
+            <div class="ig__slides"${visible > 1 ? ' tabindex="0"' : ""} role="group" aria-label="${c.gallery(p)}">
               ${slides.map(slide).join("\n              ")}
             </div>
-            <span class="ig__count" aria-hidden="true">1/${slides.length}</span>
+            <span class="ig__count" aria-hidden="true">1/${visible}</span>
             <button class="ig__nav ig__nav--prev" type="button" tabindex="-1" aria-hidden="true" disabled>${PREV}</button>
             <button class="ig__nav ig__nav--next" type="button" tabindex="-1" aria-hidden="true">${NEXT}</button>
-            <div class="ig__dots" aria-hidden="true">${slides.map((_, n) => `<span${n ? "" : ' class="is-on"'}></span>`).join("")}</div>
+            <div class="ig__dots" aria-hidden="true">${slides.map((m, n) => `<span${n ? "" : ' class="is-on"'}${hide(m)}></span>`).join("")}</div>
           </div>`
 }
 
@@ -249,21 +253,24 @@ ${plays
       })
 
       // Carousels: swipe, arrow keys or the arrow buttons; dots and count follow.
-      const current = (track) => track.children[Math.round(track.scrollLeft / track.clientWidth)] || track.children[0]
+      const visibleSlides = (track) => [...track.children].filter((slide) => !slide.hidden)
+      const current = (track) => {
+        const list = visibleSlides(track)
+        return list[Math.round(track.scrollLeft / track.clientWidth)] || list[0]
+      }
       document.querySelectorAll(".ig__slides").forEach((track) => {
         const box = track.parentElement
-        const dots = box.querySelectorAll(".ig__dots span")
-        if (!dots.length) return
         const count = box.querySelector(".ig__count")
+        if (!count) return
         const prev = box.querySelector(".ig__nav--prev")
         const next = box.querySelector(".ig__nav--next")
-        const total = track.children.length
         let shown = 0
-        const sync = () => {
+        const sync = (force) => {
+          const total = visibleSlides(track).length
           const n = Math.min(total - 1, Math.max(0, Math.round(track.scrollLeft / track.clientWidth)))
-          if (n === shown) return
+          if (n === shown && force !== true) return
           shown = n
-          dots.forEach((dot, k) => dot.classList.toggle("is-on", k === n))
+          box.querySelectorAll(".ig__dots span:not([hidden])").forEach((dot, k) => dot.classList.toggle("is-on", k === n))
           count.textContent = n + 1 + "/" + total
           prev.disabled = n === 0
           next.disabled = n === total - 1
@@ -272,6 +279,15 @@ ${plays
         track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true })
         prev.addEventListener("click", () => track.scrollBy({ left: -track.clientWidth }))
         next.addEventListener("click", () => track.scrollBy({ left: track.clientWidth }))
+        // Once the reel plays, its photo becomes the second slide.
+        box.revealPhoto = () => {
+          box.querySelectorAll("[hidden]").forEach((el) => (el.hidden = false))
+          if (box.hasAttribute("data-single")) {
+            box.removeAttribute("data-single")
+            track.tabIndex = 0
+          }
+          sync(true)
+        }
       })
 
       // Card reels: muted autoplay while the card is on screen and not covered by
@@ -305,7 +321,15 @@ ${plays
           card.querySelectorAll("video[data-autoplay]").forEach((clip) => {
             if (live && clip.parentElement === shown) {
               if (!clip.src) {
-                clip.addEventListener("playing", () => clip.parentElement.classList.add("is-playing"), { once: true })
+                clip.addEventListener(
+                  "playing",
+                  () => {
+                    clip.parentElement.classList.add("is-playing")
+                    const box = clip.closest(".ig__card-media")
+                    if (box.revealPhoto) box.revealPhoto()
+                  },
+                  { once: true }
+                )
                 clip.src = clip.dataset.autoplay
               }
               clip.play().catch(() => {})
