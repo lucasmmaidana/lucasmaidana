@@ -24,7 +24,7 @@ const plays = [
   { title: "Che Amoa Memé", year: 2026, img: "che-amoa-meme", reel: "che-amoa-meme", url: "https://corrientesteatral.com.ar/obras/che-amoa-meme", role: { es: "Pochy", en: "Pochy" } },
   { title: "Tajy", year: 2026, img: "tajy", reel: "tajy", url: "https://corrientesteatral.com.ar/obras/tajy", role: { es: "Sr. Building", en: "Mr. Building" } },
   { title: "Ochenteros", year: 2025, img: "ochenteros", role: { es: "Ensamble", en: "Ensemble" }, ensemble: true },
-  { title: "Mi circo", year: 2024, img: "mi-circo", role: { es: "Ensamble", en: "Ensemble" }, ensemble: true },
+  { title: "Mi circo", year: 2024, img: "mi-circo", reel: "mi-circo", role: { es: "Ensamble", en: "Ensemble" }, ensemble: true },
 ]
 
 const t = {
