@@ -3,7 +3,13 @@
  *   ig/index.html (Spanish, the default) and ig/en.html (English).
  * Edit the data below and run:  node scripts/ig-pages.mjs
  */
-import { writeFileSync, mkdirSync } from "node:fs"
+import { writeFileSync, mkdirSync, readFileSync } from "node:fs"
+import { createHash } from "node:crypto"
+
+// Stylesheet links carry a hash of the file, so each publish makes phones
+// fetch the new CSS instead of a cached copy.
+const v = (path) => createHash("sha1").update(readFileSync(new URL(".." + path, import.meta.url))).digest("hex").slice(0, 8)
+const CSS = { site: "/styles.css?v=" + v("/styles.css"), ig: "/ig/ig.css?v=" + v("/ig/ig.css") }
 
 const SITE = "https://ig.lucasmaidana.me"
 
@@ -19,13 +25,48 @@ const ICONS = {
 
 // Theatre credits, newest first. url: the play's page on Corrientes Teatral.
 // reel: /video/<reel>.mp4 (H.264, 720 wide) with its poster at /img/teatro/reel-<reel>.webp.
+// media: more slides for the card's carousel, after the main photo (or reel):
+//   { img: "name" } for /img/teatro/name.webp (800x1000), { reel: "name" } for a reel.
 const plays = [
-  { title: "Corsarios", year: 2026, img: "corsarios", url: "https://corrientesteatral.com.ar/obras/corsarios", role: { es: "Jim Hawkins", en: "Jim Hawkins" } },
+  { title: "Corsarios", year: 2026, img: "corsarios", media: [2, 3, 4, 5, 6, 7, 8].map((n) => ({ img: `corsarios-${n}` })), url: "https://corrientesteatral.com.ar/obras/corsarios", role: { es: "Jim Hawkins", en: "Jim Hawkins" } },
   { title: "Che Amoa Memé", year: 2026, img: "che-amoa-meme", reel: "che-amoa-meme", url: "https://corrientesteatral.com.ar/obras/che-amoa-meme", role: { es: "Pochy", en: "Pochy" } },
   { title: "Tajy", year: 2026, img: "tajy", reel: "tajy", url: "https://corrientesteatral.com.ar/obras/tajy", role: { es: "Sr. Building", en: "Mr. Building" } },
-  { title: "Ochenteros", year: 2025, img: "ochenteros", role: { es: "Ensamble", en: "Ensemble" }, ensemble: true },
-  { title: "Mi circo", year: 2024, img: "mi-circo", reel: "mi-circo", role: { es: "Ensamble", en: "Ensemble" }, ensemble: true },
+  { title: "Ochenteros", year: 2025, img: "ochenteros", media: [{ img: "ochenteros-2" }, { img: "ochenteros-3" }], role: { es: "Ensamble", en: "Ensemble" }, ensemble: true },
+  { title: "Mi circo", year: 2024, img: "mi-circo", reel: "mi-circo", media: [{ img: "mi-circo-2" }], role: { es: "Ensamble", en: "Ensemble" }, ensemble: true },
 ]
+
+const PREV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
+const NEXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
+
+// The card's photo area: one slide, or a swipeable carousel with dots.
+function carousel(p, i, c) {
+  const slides = [{ img: p.img, reel: p.reel, main: true }, ...(p.media || [])]
+  const lazy = (n) => (i > 1 || n > 0 ? ' loading="lazy"' : "")
+  const slide = (m, n) =>
+    m.reel
+      ? `<a class="ig__slide" href="/video/${m.reel}.mp4" data-reel="${m.reel}" data-label="${c.reelOf(p)}"${m.main ? ' tabindex="-1" aria-hidden="true"' : ` aria-label="${c.reelOf(p)}"`}>
+                <img src="/img/teatro/${m.img || "reel-" + m.reel}.webp" alt="" width="800" height="1000"${lazy(n)} decoding="async" />
+                <video muted loop playsinline preload="none" data-autoplay="/video/${m.reel}.mp4"></video>
+              </a>`
+      : `<div class="ig__slide">
+                <img src="/img/teatro/${m.img}.webp" alt="${c.photo(p)}" width="800" height="1000"${lazy(n)} decoding="async" />
+              </div>`
+  if (slides.length === 1)
+    return `<div class="ig__card-media">
+            <div class="ig__slides">
+              ${slide(slides[0], 0)}
+            </div>
+          </div>`
+  return `<div class="ig__card-media">
+            <div class="ig__slides" tabindex="0" role="group" aria-label="${c.gallery(p)}">
+              ${slides.map(slide).join("\n              ")}
+            </div>
+            <span class="ig__count" aria-hidden="true">1/${slides.length}</span>
+            <button class="ig__nav ig__nav--prev" type="button" tabindex="-1" aria-hidden="true" disabled>${PREV}</button>
+            <button class="ig__nav ig__nav--next" type="button" tabindex="-1" aria-hidden="true">${NEXT}</button>
+            <div class="ig__dots" aria-hidden="true">${slides.map((_, n) => `<span${n ? "" : ' class="is-on"'}></span>`).join("")}</div>
+          </div>`
+}
 
 const t = {
   es: {
@@ -41,6 +82,7 @@ const t = {
     reel: "Ver reel",
     close: "Cerrar",
     reelOf: (p) => `Reel de ${p.title}`,
+    gallery: (p) => `Fotos de ${p.title}`,
     with: "Fundación Skené",
     trainingTitle: "Formación actoral",
     training: "Taller de formación actoral integral para adultos",
@@ -61,6 +103,7 @@ const t = {
     reel: "Watch reel",
     close: "Close",
     reelOf: (p) => `${p.title} reel`,
+    gallery: (p) => `${p.title} photos`,
     with: "Fundación Skené",
     trainingTitle: "Acting training",
     training: "Comprehensive acting workshop for adults",
@@ -96,8 +139,8 @@ const page = (c) => `<!DOCTYPE html>
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600&display=swap"
     />
-    <link rel="stylesheet" href="/styles.css" />
-    <link rel="stylesheet" href="/ig/ig.css" />
+    <link rel="stylesheet" href="${CSS.site}" />
+    <link rel="stylesheet" href="${CSS.ig}" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-8P429N2KL8"></script>
@@ -143,16 +186,7 @@ const page = (c) => `<!DOCTYPE html>
 ${plays
   .map(
     (p, i) => `          <li class="ig__card" style="--i: ${i}">
-            ${
-              p.reel
-                ? `<a class="ig__card-media" href="/video/${p.reel}.mp4" data-reel="${p.reel}" data-label="${c.reelOf(p)}" tabindex="-1" aria-hidden="true">
-              <img src="/img/teatro/${p.img}.webp" alt="" width="800" height="1000"${i > 1 ? ' loading="lazy"' : ""} decoding="async" />
-              <video muted loop playsinline preload="none" data-autoplay="/video/${p.reel}.mp4"></video>
-            </a>`
-                : `<div class="ig__card-media">
-              <img src="/img/teatro/${p.img}.webp" alt="${c.photo(p)}" width="800" height="1000"${i > 1 ? ' loading="lazy"' : ""} decoding="async" />
-            </div>`
-            }
+            ${carousel(p, i, c)}
             <div class="ig__card-body">
               <h3>${p.title}</h3>
               <p>${p.role[c.lang]} <span aria-hidden="true">·</span> <span class="ig__meta">${p.year}, ${c.with}</span></p>${
@@ -214,6 +248,32 @@ ${plays
         video.load()
       })
 
+      // Carousels: swipe, arrow keys or the arrow buttons; dots and count follow.
+      const current = (track) => track.children[Math.round(track.scrollLeft / track.clientWidth)] || track.children[0]
+      document.querySelectorAll(".ig__slides").forEach((track) => {
+        const box = track.parentElement
+        const dots = box.querySelectorAll(".ig__dots span")
+        if (!dots.length) return
+        const count = box.querySelector(".ig__count")
+        const prev = box.querySelector(".ig__nav--prev")
+        const next = box.querySelector(".ig__nav--next")
+        const total = track.children.length
+        let shown = 0
+        const sync = () => {
+          const n = Math.min(total - 1, Math.max(0, Math.round(track.scrollLeft / track.clientWidth)))
+          if (n === shown) return
+          shown = n
+          dots.forEach((dot, k) => dot.classList.toggle("is-on", k === n))
+          count.textContent = n + 1 + "/" + total
+          prev.disabled = n === 0
+          next.disabled = n === total - 1
+          update()
+        }
+        track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true })
+        prev.addEventListener("click", () => track.scrollBy({ left: -track.clientWidth }))
+        next.addEventListener("click", () => track.scrollBy({ left: track.clientWidth }))
+      })
+
       // Card reels: muted autoplay while the card is on screen and not covered by
       // the next card. Skipped when the visitor asks for reduced motion.
       const stillPlease = matchMedia("(prefers-reduced-motion: reduce)")
@@ -238,19 +298,21 @@ ${plays
       const update = () => {
         depth()
         cards.forEach((card, i) => {
-          const clip = card.querySelector("video[data-autoplay]")
-          if (!clip) return
           const next = cards[i + 1]
           const covered = next && next.getBoundingClientRect().top < card.getBoundingClientRect().top + card.offsetHeight * 0.5
-          if (inView.has(card) && !covered && !stillPlease.matches && !dialog.open) {
-            if (!clip.src) {
-              clip.addEventListener("playing", () => clip.parentElement.classList.add("is-playing"), { once: true })
-              clip.src = clip.dataset.autoplay
+          const live = inView.has(card) && !covered && !stillPlease.matches && !dialog.open
+          const shown = current(card.querySelector(".ig__slides"))
+          card.querySelectorAll("video[data-autoplay]").forEach((clip) => {
+            if (live && clip.parentElement === shown) {
+              if (!clip.src) {
+                clip.addEventListener("playing", () => clip.parentElement.classList.add("is-playing"), { once: true })
+                clip.src = clip.dataset.autoplay
+              }
+              clip.play().catch(() => {})
+            } else {
+              clip.pause()
             }
-            clip.play().catch(() => {})
-          } else {
-            clip.pause()
-          }
+          })
         })
       }
       const watcher = new IntersectionObserver(

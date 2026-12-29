@@ -285,9 +285,37 @@
   flex: 1;
   min-height: 0;
   background: var(--surface);
+  /* Over-photo controls stay light on a dark scrim in both themes. */
+  --scrim: rgb(0 0 0 / 0.45);
+  --on-scrim: #fff;
 }
-.ig__card-media img,
-.ig__card-media video {
+/* The slides scroll sideways and snap one photo at a time. */
+.ig__slides {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.ig__slides::-webkit-scrollbar {
+  display: none;
+}
+.ig__slides:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.ig__slide {
+  position: relative;
+  display: block;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.ig__slide img,
+.ig__slide video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -296,15 +324,105 @@
   object-position: 50% 25%;
 }
 /* The photo stays until the reel is actually playing, then the reel fades in. */
-.ig__card-media video {
+.ig__slide video {
   opacity: 0;
   transition: opacity 0.6s var(--ease);
 }
-.ig__card-media.is-playing video {
+.ig__slide.is-playing video {
   opacity: 1;
 }
-a.ig__card-media {
+a.ig__slide {
   cursor: pointer;
+}
+a.ig__slide:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* Instagram-style indicators: dots at the foot, a count at the top right. */
+.ig__dots {
+  position: absolute;
+  left: 50%;
+  bottom: 0.7rem;
+  display: flex;
+  gap: 5px;
+  padding: 5px 7px;
+  border-radius: 999px;
+  background: var(--scrim);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.ig__dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--on-scrim);
+  opacity: 0.45;
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.ig__dots span.is-on {
+  opacity: 1;
+  transform: scale(1.2);
+}
+.ig__count {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--scrim);
+  color: var(--on-scrim);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+/* Arrow buttons for a mouse; touch swipes and the keyboard uses arrow keys. */
+.ig__nav {
+  position: absolute;
+  top: 50%;
+  display: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--on-scrim);
+  color: #111;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.2s var(--ease);
+  cursor: pointer;
+}
+.ig__nav svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ig__nav--prev {
+  left: 0.6rem;
+}
+.ig__nav--next {
+  right: 0.6rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ig__nav {
+    display: grid;
+  }
+  .ig__card-media:hover .ig__nav:not(:disabled) {
+    opacity: 0.9;
+  }
+  .ig__card-media:hover .ig__nav:not(:disabled):hover {
+    opacity: 1;
+  }
+}
+.ig__nav:disabled {
+  visibility: hidden;
 }
 .ig__card-body {
   padding: 0.9rem 1rem;
