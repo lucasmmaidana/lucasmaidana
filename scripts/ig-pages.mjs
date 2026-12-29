@@ -29,8 +29,8 @@ const ICONS = {
 //   { img: "name" } for /img/teatro/name.webp (800x1000), { reel: "name" } for a reel.
 const plays = [
   { title: "Corsarios", year: 2026, img: "corsarios", media: [2, 3, 4, 5, 6, 7, 8].map((n) => ({ img: `corsarios-${n}` })), url: "https://corrientesteatral.com.ar/obras/corsarios", role: { es: "Jim Hawkins", en: "Jim Hawkins" } },
-  { title: "Che Amoa Memé", year: 2026, img: "che-amoa-meme", reel: "che-amoa-meme", url: "https://corrientesteatral.com.ar/obras/che-amoa-meme", role: { es: "Pochy", en: "Pochy" } },
-  { title: "Tajy", year: 2026, img: "tajy", reel: "tajy", url: "https://corrientesteatral.com.ar/obras/tajy", role: { es: "Sr. Building", en: "Mr. Building" } },
+  { title: "Che Amoa Memé", year: 2026, img: "che-amoa-meme", reel: "che-amoa-meme", media: [{ img: "che-amoa-meme-afiche" }], url: "https://corrientesteatral.com.ar/obras/che-amoa-meme", role: { es: "Pochy", en: "Pochy" } },
+  { title: "Tajy", year: 2026, img: "tajy", reel: "tajy", media: [{ img: "tajy-afiche" }], url: "https://corrientesteatral.com.ar/obras/tajy", role: { es: "Sr. Building", en: "Mr. Building" } },
   { title: "Ochenteros", year: 2025, img: "ochenteros", media: [{ img: "ochenteros-2" }, { img: "ochenteros-3" }], role: { es: "Ensamble", en: "Ensemble" }, ensemble: true },
   { title: "Mi circo", year: 2024, img: "mi-circo", reel: "mi-circo", media: [{ img: "mi-circo-2" }], role: { es: "Ensamble", en: "Ensemble" }, ensemble: true },
 ]
