@@ -21,7 +21,7 @@ const log = [
   { title: "Querido Evan Hansen", venue: "Teatro Metropolitan", date: "2023-05", stars: 5, poster: { slug: "querido-evan", w: 1440, h: 500 } },
   { title: "Querido Evan Hansen", venue: "Teatro Maipo", date: "2024-03", stars: 5, again: true, poster: { slug: "querido-evan", w: 1440, h: 500 } },
   { title: "Casi normales", venue: "Teatro Metropolitan", date: "2024-09", stars: 3, poster: { slug: "casi-normales", w: 480, h: 360 } },
-  { title: "Tick, tick... boom!", venue: "Paseo La Plaza", date: "2023-05", stars: 5 },
+  { title: "Tick, tick... boom!", venue: "Paseo La Plaza", date: "2023-05", stars: 5, poster: { slug: "tick-tick-boom", w: 500, h: 628 } },
   { title: "Papá por siempre", venue: "Teatro Liceo", date: "2026-02", stars: 3, poster: { slug: "papa-por-siempre", w: 1440, h: 500 } },
   { title: "Cuando Frank conoció a Carlitos", venue: "Teatro Multitabarís", date: "2026-03", stars: 5, poster: { slug: "cuando-frank-conocio-a-carlitos", w: 807, h: 360 } },
   { title: "Company", venue: "Teatro El Nacional", date: "2026-03", stars: 5, poster: { slug: "company", w: 1440, h: 500 } },
