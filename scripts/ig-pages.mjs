@@ -91,6 +91,7 @@ const t = {
     trainingTitle: "Formación actoral",
     training: "Taller de formación actoral integral para adultos",
     since: "2024 – presente",
+    log: { href: "/bitacora", label: "Bitácora de teatro", sub: "Las obras que fui a ver" },
     photo: (p) => (p.ensemble ? `Lucas en ${p.title}` : `Lucas en ${p.title}, como ${p.role.es}`),
     footer: "Ver mi portfolio de ingeniero",
   },
@@ -112,6 +113,7 @@ const t = {
     trainingTitle: "Acting training",
     training: "Comprehensive acting workshop for adults",
     since: "2024 – present",
+    log: { href: "/en/bitacora", label: "Theatre log", sub: "The plays I went to see" },
     photo: (p) => (p.ensemble ? `Lucas in ${p.title}` : `Lucas in ${p.title}, as ${p.role.en}`),
     footer: "See my engineering portfolio",
   },
@@ -181,6 +183,10 @@ const page = (c) => `<!DOCTYPE html>
             <h3>${c.training}</h3>
             <p>Fundación Skené, ${c.since}</p>
           </div>
+          <a class="ig__log" href="${c.log.href}">
+            <span class="ig__log-title">${c.log.label}</span>
+            <span class="ig__log-sub">${c.log.sub}</span>
+          </a>
         </section>
       </div>
 

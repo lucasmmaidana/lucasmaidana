@@ -191,6 +191,37 @@
   color: var(--text-muted);
 }
 
+/* Link to the theatre log: a dark, warm card that previews its mood. */
+.ig__log {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.75rem;
+  padding: 1.1rem 1.4rem;
+  border: 1px solid rgb(233 194 122 / 0.3);
+  border-radius: var(--radius);
+  background: radial-gradient(18rem 8rem at 50% -2rem, rgb(255 214 153 / 0.16), transparent 70%), #1a0c0e;
+  color: #f3ece2;
+  text-decoration: none;
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.ig__log:hover {
+  border-color: rgb(233 194 122 / 0.6);
+  transform: translateY(-1px);
+}
+.ig__log:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.ig__log-title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.ig__log-sub {
+  color: #e9c27a;
+  font-size: 0.9rem;
+}
+
 .ig__foot {
   display: flex;
   justify-content: center;
