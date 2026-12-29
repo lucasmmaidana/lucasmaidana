@@ -540,10 +540,11 @@ a.ig__slide:focus-visible {
     margin-inline: 0;
   }
 }
-/* Hold the left column only where it fits on screen. */
-@media (min-width: 60rem) and (min-height: 46rem) {
+/* Hold the left column in place. Where it is taller than the screen, the
+   script sets a lower --side-top so it scrolls to its last link first. */
+@media (min-width: 60rem) {
   .ig__side {
     position: sticky;
-    top: 3.5rem;
+    top: var(--side-top, 3.5rem);
   }
 }
