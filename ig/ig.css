@@ -258,6 +258,13 @@
 /* The card holding keyboard focus rises above the ones stacked on it. */
 .ig__card:focus-within {
   z-index: 1;
+  transform: none;
+}
+/* Cards covered by later ones shrink from the top edge (--depth is set by the
+   page script: 1 for each card fully over this one). */
+.ig__card {
+  transform: scale(calc(1 - var(--depth, 0) * 0.05));
+  transform-origin: 50% 0;
 }
 .ig__card-media {
   position: relative;
@@ -327,6 +334,7 @@ a.ig__card-media {
     position: static;
     width: 100%;
     height: auto;
+    transform: none;
   }
   .ig__card-media {
     flex: none;
