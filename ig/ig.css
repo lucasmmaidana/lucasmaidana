@@ -226,9 +226,11 @@
 
 /* ---------- Theatre credits as stacking cards ----------
    Each card sticks 16px lower than the previous one so the edges of the
-   earlier cards stay visible. Same height for all: the last card's top
-   (1rem + 4 x 16px = 80px) plus its height (30rem) fits a 600px screen. */
+   earlier cards stay visible. All cards are the same size: a 4:5 photo over
+   a fixed-height caption. The card narrows on short screens so that the last
+   one (stuck at 1rem + 4 x 16px = 5rem) still fits: on a 600px screen too. */
 .ig__stack {
+  --caption: 10rem;
   display: grid;
   gap: 1.5rem;
   margin: 0;
@@ -238,9 +240,9 @@
 .ig__card {
   position: sticky;
   top: calc(1rem + var(--i) * 16px);
-  display: flex;
-  flex-direction: column;
-  height: 30rem;
+  width: min(100%, calc((100svh - 6rem - var(--caption)) * 0.8));
+  margin-inline: auto;
+  container: card / inline-size;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--bg-elev);
@@ -251,29 +253,41 @@
   z-index: 1;
 }
 .ig__card-media {
-  flex: 1;
-  min-height: 0;
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
   background: var(--surface);
 }
 .ig__card-media img,
 .ig__card-media video {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 25%;
 }
+/* The photo stays until the reel is actually playing, then the reel fades in. */
+.ig__card-media video {
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+}
+.ig__card-media.is-playing video {
+  opacity: 1;
+}
+a.ig__card-media {
+  cursor: pointer;
+}
 .ig__card-body {
-  padding: 1rem 1.25rem 1.1rem;
+  height: var(--caption);
+  padding: 0.9rem 1rem;
   border-top: 1px solid var(--border);
+  overflow: hidden;
 }
 .ig__card-body h3 {
   font-size: 1.35rem;
 }
 .ig__card-body p {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.75rem;
   margin: 0.2rem 0 0;
   font-size: 0.95rem;
 }
@@ -281,14 +295,32 @@
   margin-top: 0.7rem;
 }
 
+/* Narrow cards (short screens shrink them): a tighter caption so it still fits. */
+@container card (max-width: 320px) {
+  .ig__card-body h3 {
+    font-size: 1.2rem;
+  }
+  .ig__card-body p,
+  .ig__card-body .ig__sheet {
+    font-size: 0.85rem;
+  }
+  .ig__card-body .ig__actions {
+    gap: 0.3rem 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .ig__card-body .ig__reel {
+    padding: 0.4rem 0.75rem 0.4rem 0.6rem;
+    font-size: 0.85rem;
+  }
+}
+
 /* Reduced motion or a short screen: a plain list, one card under the other. */
 @media (prefers-reduced-motion: reduce), (max-height: 599px) {
   .ig__card {
     position: static;
-    height: auto;
+    width: 100%;
   }
-  .ig__card-media {
-    flex: none;
-    aspect-ratio: 4 / 5;
+  .ig__card-body {
+    height: auto;
   }
 }

@@ -133,17 +133,19 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
 ${plays
   .map(
     (p, i) => `          <li class="ig__card" style="--i: ${i}">
-            <div class="ig__card-media">${
+            ${
               p.reel
-                ? `
-              <video muted loop playsinline preload="none" poster="/img/teatro/${p.img}.webp" data-autoplay="/video/${p.reel}.mp4" aria-label="${c.reelOf(p)}"></video>`
-                : `
-              <img src="/img/teatro/${p.img}.webp" alt="${c.photo(p)}" width="800" height="1000"${i > 1 ? ' loading="lazy"' : ""} decoding="async" />`
+                ? `<a class="ig__card-media" href="/video/${p.reel}.mp4" data-reel="${p.reel}" data-label="${c.reelOf(p)}" tabindex="-1" aria-hidden="true">
+              <img src="/img/teatro/${p.img}.webp" alt="" width="800" height="1000"${i > 1 ? ' loading="lazy"' : ""} decoding="async" />
+              <video muted loop playsinline preload="none" data-autoplay="/video/${p.reel}.mp4"></video>
+            </a>`
+                : `<div class="ig__card-media">
+              <img src="/img/teatro/${p.img}.webp" alt="${c.photo(p)}" width="800" height="1000"${i > 1 ? ' loading="lazy"' : ""} decoding="async" />
+            </div>`
             }
-            </div>
             <div class="ig__card-body">
               <h3>${p.title}</h3>
-              <p>${p.role[c.lang]}<span class="ig__meta">${p.year}, ${c.with}</span></p>${
+              <p>${p.role[c.lang]} <span aria-hidden="true">·</span> <span class="ig__meta">${p.year}, ${c.with}</span></p>${
                 p.reel || p.url
                   ? `
               <div class="ig__actions">${
@@ -222,7 +224,10 @@ ${plays
           const next = cards[i + 1]
           const covered = next && next.getBoundingClientRect().top < card.getBoundingClientRect().top + card.offsetHeight * 0.5
           if (inView.has(card) && !covered && !stillPlease.matches && !dialog.open) {
-            if (!clip.src) clip.src = clip.dataset.autoplay
+            if (!clip.src) {
+              clip.addEventListener("playing", () => clip.parentElement.classList.add("is-playing"), { once: true })
+              clip.src = clip.dataset.autoplay
+            }
             clip.play().catch(() => {})
           } else {
             clip.pause()

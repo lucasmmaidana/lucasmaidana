@@ -65,19 +65,20 @@
             </div>
             <div class="ig__card-body">
               <h3>Corsarios</h3>
-              <p>Jim Hawkins<span class="ig__meta">2026, Fundación Skené</span></p>
+              <p>Jim Hawkins <span aria-hidden="true">·</span> <span class="ig__meta">2026, Fundación Skené</span></p>
               <div class="ig__actions">
                 <a class="ig__sheet" href="https://corrientesteatral.com.ar/obras/corsarios" target="_blank" rel="noopener">See the play's page<span class="sr-only">: Corsarios</span></a>
               </div>
             </div>
           </li>
           <li class="ig__card" style="--i: 1">
-            <div class="ig__card-media">
-              <video muted loop playsinline preload="none" poster="/img/teatro/che-amoa-meme.webp" data-autoplay="/video/che-amoa-meme.mp4" aria-label="Che Amoa Memé reel"></video>
-            </div>
+            <a class="ig__card-media" href="/video/che-amoa-meme.mp4" data-reel="che-amoa-meme" data-label="Che Amoa Memé reel" tabindex="-1" aria-hidden="true">
+              <img src="/img/teatro/che-amoa-meme.webp" alt="" width="800" height="1000" decoding="async" />
+              <video muted loop playsinline preload="none" data-autoplay="/video/che-amoa-meme.mp4"></video>
+            </a>
             <div class="ig__card-body">
               <h3>Che Amoa Memé</h3>
-              <p>Pochy<span class="ig__meta">2026, Fundación Skené</span></p>
+              <p>Pochy <span aria-hidden="true">·</span> <span class="ig__meta">2026, Fundación Skené</span></p>
               <div class="ig__actions">
                 <a class="ig__reel" href="/video/che-amoa-meme.mp4" data-reel="che-amoa-meme" data-label="Che Amoa Memé reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>Watch reel<span class="sr-only">: Che Amoa Memé</span></a>
                 <a class="ig__sheet" href="https://corrientesteatral.com.ar/obras/che-amoa-meme" target="_blank" rel="noopener">See the play's page<span class="sr-only">: Che Amoa Memé</span></a>
@@ -85,12 +86,13 @@
             </div>
           </li>
           <li class="ig__card" style="--i: 2">
-            <div class="ig__card-media">
-              <video muted loop playsinline preload="none" poster="/img/teatro/tajy.webp" data-autoplay="/video/tajy.mp4" aria-label="Tajy reel"></video>
-            </div>
+            <a class="ig__card-media" href="/video/tajy.mp4" data-reel="tajy" data-label="Tajy reel" tabindex="-1" aria-hidden="true">
+              <img src="/img/teatro/tajy.webp" alt="" width="800" height="1000" loading="lazy" decoding="async" />
+              <video muted loop playsinline preload="none" data-autoplay="/video/tajy.mp4"></video>
+            </a>
             <div class="ig__card-body">
               <h3>Tajy</h3>
-              <p>Mr. Building<span class="ig__meta">2026, Fundación Skené</span></p>
+              <p>Mr. Building <span aria-hidden="true">·</span> <span class="ig__meta">2026, Fundación Skené</span></p>
               <div class="ig__actions">
                 <a class="ig__reel" href="/video/tajy.mp4" data-reel="tajy" data-label="Tajy reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>Watch reel<span class="sr-only">: Tajy</span></a>
                 <a class="ig__sheet" href="https://corrientesteatral.com.ar/obras/tajy" target="_blank" rel="noopener">See the play's page<span class="sr-only">: Tajy</span></a>
@@ -103,7 +105,7 @@
             </div>
             <div class="ig__card-body">
               <h3>Ochenteros</h3>
-              <p>Ensemble<span class="ig__meta">2025, Fundación Skené</span></p>
+              <p>Ensemble <span aria-hidden="true">·</span> <span class="ig__meta">2025, Fundación Skené</span></p>
             </div>
           </li>
           <li class="ig__card" style="--i: 4">
@@ -112,7 +114,7 @@
             </div>
             <div class="ig__card-body">
               <h3>Mi circo</h3>
-              <p>Ensemble<span class="ig__meta">2024, Fundación Skené</span></p>
+              <p>Ensemble <span aria-hidden="true">·</span> <span class="ig__meta">2024, Fundación Skené</span></p>
             </div>
           </li>
         </ol>
@@ -173,7 +175,10 @@
           const next = cards[i + 1]
           const covered = next && next.getBoundingClientRect().top < card.getBoundingClientRect().top + card.offsetHeight * 0.5
           if (inView.has(card) && !covered && !stillPlease.matches && !dialog.open) {
-            if (!clip.src) clip.src = clip.dataset.autoplay
+            if (!clip.src) {
+              clip.addEventListener("playing", () => clip.parentElement.classList.add("is-playing"), { once: true })
+              clip.src = clip.dataset.autoplay
+            }
             clip.play().catch(() => {})
           } else {
             clip.pause()
