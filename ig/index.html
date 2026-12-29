@@ -25,7 +25,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600&display=swap"
     />
     <link rel="stylesheet" href="/styles.css?v=99e07831" />
-    <link rel="stylesheet" href="/ig/ig.css?v=e5f2b314" />
+    <link rel="stylesheet" href="/ig/ig.css?v=ad969c67" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-8P429N2KL8"></script>
@@ -365,6 +365,17 @@
       stillPlease.addEventListener("change", update)
       addEventListener("resize", update)
       dialog.addEventListener("close", update)
+
+      // Desktop: the left column is held in place, but when it is taller than
+      // the screen it first scrolls until its last link shows, then holds.
+      const side = document.querySelector(".ig__side")
+      const fitSide = () => {
+        const gap = 56
+        const top = Math.min(gap, innerHeight - side.offsetHeight - gap / 2)
+        side.style.setProperty("--side-top", top + "px")
+      }
+      new ResizeObserver(fitSide).observe(side)
+      addEventListener("resize", fitSide)
     </script>
   </body>
 </html>

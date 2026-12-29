@@ -365,6 +365,17 @@ ${plays
       stillPlease.addEventListener("change", update)
       addEventListener("resize", update)
       dialog.addEventListener("close", update)
+
+      // Desktop: the left column is held in place, but when it is taller than
+      // the screen it first scrolls until its last link shows, then holds.
+      const side = document.querySelector(".ig__side")
+      const fitSide = () => {
+        const gap = 56
+        const top = Math.min(gap, innerHeight - side.offsetHeight - gap / 2)
+        side.style.setProperty("--side-top", top + "px")
+      }
+      new ResizeObserver(fitSide).observe(side)
+      addEventListener("resize", fitSide)
     </script>
   </body>
 </html>
