@@ -112,20 +112,30 @@ const page = (c) => `<!DOCTYPE html>
   </head>
   <body class="ig">
     <main class="ig__wrap">
-      <header class="ig__head">
-        <a class="ig__lang" href="${c.other.href}" hreflang="${c.other.lang}" lang="${c.other.lang}" aria-label="${c.other.name}">${c.other.label}</a>
-        <img class="ig__avatar" src="/img/profile.webp" alt="" width="320" height="320" />
-        <h1>Lucas Maidana</h1>
-        <p class="ig__lead">${c.lead}</p>
-      </header>
+      <div class="ig__side">
+        <header class="ig__head">
+          <a class="ig__lang" href="${c.other.href}" hreflang="${c.other.lang}" lang="${c.other.lang}" aria-label="${c.other.name}">${c.other.label}</a>
+          <img class="ig__avatar" src="/img/profile.webp" alt="" width="320" height="320" />
+          <h1>Lucas Maidana</h1>
+          <p class="ig__lead">${c.lead}</p>
+        </header>
 
-      <a class="ig__primary" href="https://www.lucasmaidana.me/" target="_blank" rel="noopener">
-        <span class="ig__link-label">${c.portfolio.label}</span>
-        <span class="ig__link-sub">${c.portfolio.sub}</span>
-      </a>
-      <ul class="ig__social">
-${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopener">${ICONS[l.icon]}${l.label}</a></li>`).join("\n")}
-      </ul>
+        <a class="ig__primary" href="https://www.lucasmaidana.me/" target="_blank" rel="noopener">
+          <span class="ig__link-label">${c.portfolio.label}</span>
+          <span class="ig__link-sub">${c.portfolio.sub}</span>
+        </a>
+        <ul class="ig__social">
+  ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopener">${ICONS[l.icon]}${l.label}</a></li>`).join("\n")}
+        </ul>
+
+        <section aria-labelledby="training-title">
+          <h2 id="training-title">${c.trainingTitle}</h2>
+          <div class="ig__training">
+            <h3>${c.training}</h3>
+            <p>Fundación Skené, ${c.since}</p>
+          </div>
+        </section>
+      </div>
 
       <section aria-labelledby="theatre-title">
         <h2 id="theatre-title">${c.theatreTitle}</h2>
@@ -167,14 +177,6 @@ ${plays
   )
   .join("\n")}
         </ol>
-      </section>
-
-      <section aria-labelledby="training-title">
-        <h2 id="training-title">${c.trainingTitle}</h2>
-        <div class="ig__training">
-          <h3>${c.training}</h3>
-          <p>Fundación Skené, ${c.since}</p>
-        </div>
       </section>
 
       <dialog class="ig__dialog" id="reel-dialog">
