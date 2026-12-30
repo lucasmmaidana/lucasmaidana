@@ -294,7 +294,7 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       // The labels and the figures start below the name and the links, which
       // sit over the split; CSS has a fallback for this height without JS.
       const head = document.querySelector(".hub__top")
-      new ResizeObserver(() => split.style.setProperty("--hub-head", head.offsetHeight + "px")).observe(head)
+      new ResizeObserver(() => split.style.setProperty("--hub-head", head.offsetTop + head.offsetHeight + "px")).observe(head)
       render(50)
 
       // Animated figures: the MP4 carries colour on top and alpha below; WebGL
