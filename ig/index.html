@@ -26,7 +26,7 @@
     />
     <link rel="stylesheet" href="/styles.css?v=99e07831" />
     <link rel="stylesheet" href="/ig/ig.css?v=3544e9e2" />
-    <link rel="stylesheet" href="/ig/hub.css?v=2c9b491b" />
+    <link rel="stylesheet" href="/ig/hub.css?v=94bc3634" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-8P429N2KL8"></script>
@@ -238,7 +238,7 @@
       // The labels and the figures start below the name and the links, which
       // sit over the split; CSS has a fallback for this height without JS.
       const head = document.querySelector(".hub__top")
-      new ResizeObserver(() => split.style.setProperty("--hub-head", head.offsetHeight + "px")).observe(head)
+      new ResizeObserver(() => split.style.setProperty("--hub-head", head.offsetTop + head.offsetHeight + "px")).observe(head)
       render(50)
 
       // Animated figures: the MP4 carries colour on top and alpha below; WebGL
