@@ -26,7 +26,7 @@
     />
     <link rel="stylesheet" href="/styles.css?v=99e07831" />
     <link rel="stylesheet" href="/ig/ig.css?v=3544e9e2" />
-    <link rel="stylesheet" href="/ig/hub.css?v=72394f92" />
+    <link rel="stylesheet" href="/ig/hub.css?v=2c9b491b" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-8P429N2KL8"></script>
@@ -41,6 +41,7 @@
   </head>
   <body class="ig hub">
     <main class="hub__wrap">
+      <div class="hub__top">
       <header class="ig__head">
         <a class="ig__lang" href="/" hreflang="es" lang="es" aria-label="Español">ES</a>
         <img class="ig__avatar" src="/img/profile.webp" alt="" width="320" height="320" />
@@ -51,6 +52,7 @@
         <li><a href="https://www.instagram.com/lucasmmaidana/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6"/></svg>Instagram</a></li>
         <li><a href="https://www.linkedin.com/in/lucasmaidana/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V16M8 7.5v.01M12 16v-3.2c0-1.4 1-2.3 2.2-2.3s2 .9 2 2.3V16M12 10.5V16"/></svg>LinkedIn</a></li>
       </ul>
+      </div>
 
       <nav class="hub__split" aria-label="Pick a portfolio">
         <a class="hub__half hub__half--actor" href="https://www.lucasmaidana.me/actor/en/" data-side="actor">
@@ -233,6 +235,10 @@
         if (e.pointerType === "mouse" && !start && !leaving) rest()
       })
       addEventListener("resize", () => render(s))
+      // The labels and the figures start below the name and the links, which
+      // sit over the split; CSS has a fallback for this height without JS.
+      const head = document.querySelector(".hub__top")
+      new ResizeObserver(() => split.style.setProperty("--hub-head", head.offsetHeight + "px")).observe(head)
       render(50)
 
       // Animated figures: the MP4 carries colour on top and alpha below; WebGL
