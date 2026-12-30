@@ -170,8 +170,11 @@ const page = (c) => `<!DOCTYPE html>
         </header>
 
         <a class="ig__primary" href="https://www.lucasmaidana.me/" target="_blank" rel="noopener">
-          <span class="ig__link-label">${c.portfolio.label}</span>
-          <span class="ig__link-sub">${c.portfolio.sub}</span>
+          <img class="ig__face" src="/img/teatro/memoji-laptop.webp" alt="" width="240" height="240" />
+          <span class="ig__link-text">
+            <span class="ig__link-label">${c.portfolio.label}</span>
+            <span class="ig__link-sub">${c.portfolio.sub}</span>
+          </span>
         </a>
         <ul class="ig__social">
   ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopener">${ICONS[l.icon]}${l.label}</a></li>`).join("\n")}
@@ -184,8 +187,11 @@ const page = (c) => `<!DOCTYPE html>
             <p>Fundación Skené, ${c.since}</p>
           </div>
           <a class="ig__log" href="${c.log.href}">
-            <span class="ig__log-title">${c.log.label}</span>
-            <span class="ig__log-sub">${c.log.sub}</span>
+            <img class="ig__face" src="/img/teatro/memoji-ticket.webp" alt="" width="240" height="240" loading="lazy" />
+            <span class="ig__link-text">
+              <span class="ig__log-title">${c.log.label}</span>
+              <span class="ig__log-sub">${c.log.sub}</span>
+            </span>
           </a>
         </section>
       </div>

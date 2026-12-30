@@ -62,14 +62,14 @@
 }
 
 .ig__primary {
-  display: grid;
-  gap: 0.15rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
   margin-top: 2rem;
-  padding: 1rem 1.25rem;
+  padding: 0.85rem 1.25rem 0.85rem 0.85rem;
   border-radius: var(--radius);
   background: var(--accent);
   color: var(--accent-ink);
-  text-align: center;
   transition: background-color 0.2s, transform 0.2s var(--ease);
 }
 .ig__primary:hover {
@@ -193,10 +193,11 @@
 
 /* Link to the theatre log: a dark, warm card that previews its mood. */
 .ig__log {
-  display: grid;
-  gap: 0.15rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
   margin-top: 0.75rem;
-  padding: 1.1rem 1.4rem;
+  padding: 0.85rem 1.4rem 0.85rem 0.85rem;
   border: 1px solid rgb(233 194 122 / 0.3);
   border-radius: var(--radius);
   background: radial-gradient(18rem 8rem at 50% -2rem, rgb(255 214 153 / 0.16), transparent 70%), #1a0c0e;
@@ -204,6 +205,26 @@
   text-decoration: none;
   transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
 }
+/* Memoji in a circle at the start of the portfolio and theatre log links. */
+.ig__face {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.ig__primary .ig__face {
+  background: rgb(255 255 255 / 0.85);
+}
+.ig__log .ig__face {
+  box-shadow: 0 0 0 2px rgb(233 194 122 / 0.45);
+}
+.ig__link-text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
 .ig__log:hover {
   border-color: rgb(233 194 122 / 0.6);
   transform: translateY(-1px);
