@@ -43,7 +43,6 @@ const t = {
     choose: "Elegí un portfolio",
     actor: { href: `${MAIN}/actor/`, title: "Actor", sub: "Teatro, reels y formación" },
     eng: { href: `${MAIN}/`, title: "Ingeniero", sub: "Frontend, proyectos y CV" },
-    hint: "Deslizá hacia un lado o tocá para entrar",
   },
   en: {
     lang: "en",
@@ -54,7 +53,6 @@ const t = {
     choose: "Pick a portfolio",
     actor: { href: `${MAIN}/actor/en/`, title: "Actor", sub: "Theatre, reels and training" },
     eng: { href: `${MAIN}/`, title: "Engineer", sub: "Frontend, projects and resume" },
-    hint: "Swipe to a side or tap to enter",
   },
 }
 
@@ -131,7 +129,6 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         ${half("eng", c)}
         <span class="hub__knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></span>
       </nav>
-      <p class="hub__hint">${c.hint}</p>
     </main>
     <script>
       // Swipe right grows the actor half, swipe left the engineer half; past a

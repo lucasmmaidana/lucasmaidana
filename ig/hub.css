@@ -41,6 +41,9 @@
   overflow: hidden;
   /* Vertical scrolling stays with the browser; sideways drags are ours. */
   touch-action: pan-y;
+  /* Labels are sized from the whole split (cqw), so they fit at any width
+     and keep their size while a half grows or shrinks. */
+  container-type: inline-size;
   user-select: none;
   -webkit-user-select: none;
   transition: grid-template-columns 0.45s var(--ease);
@@ -80,13 +83,12 @@
   display: grid;
   gap: 0.2rem;
   padding: 1.1rem 1.1rem 0;
-  /* Labels keep a fixed width while a half narrows, so they never rewrap. */
-  width: 9.5rem;
+  width: calc(50cqw - 2.2rem);
   transition: opacity 0.25s;
 }
 .hub__title {
   font-family: var(--font-display);
-  font-size: clamp(1.6rem, 7vw, 2.25rem);
+  font-size: clamp(1rem, 6.2cqw, 2.75rem);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -177,13 +179,6 @@
   --grow: 1.08;
 }
 
-.hub__hint {
-  margin: 0.85rem 0 0;
-  font-size: 0.875rem;
-  text-align: center;
-  color: var(--text-muted);
-}
-
 /* Mouse and trackpad: the half under the pointer leans in. */
 @media (hover: hover) {
   .hub__split:not(.is-dragging):not(.is-leaving):has(.hub__half--actor:hover) {
@@ -207,11 +202,8 @@
     margin-inline: auto;
   }
   .hub__label {
-    width: max-content;
+    width: calc(50cqw - 3.5rem);
     padding: 1.75rem 1.75rem 0;
-  }
-  .hub__title {
-    font-size: 2.75rem;
   }
   .hub__sub {
     font-size: 1rem;
