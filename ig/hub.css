@@ -18,6 +18,10 @@
   min-height: 100svh;
   margin-inline: auto;
   padding-block: 2rem 1.25rem;
+  /* On tall screens the split stops growing (see max-height) and the whole
+     page sits in the middle, instead of a tall card with empty space above
+     the figures. */
+  justify-content: center;
 }
 .hub .ig__avatar {
   width: 6rem;
@@ -37,6 +41,7 @@
   position: relative;
   flex: 1;
   min-height: 20rem;
+  max-height: 38rem;
   margin-top: 1.25rem;
   border-radius: calc(var(--radius) + 4px);
   overflow: hidden;
