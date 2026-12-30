@@ -24,7 +24,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600&display=swap"
     />
     <link rel="stylesheet" href="/styles.css?v=99e07831" />
-    <link rel="stylesheet" href="/ig/bitacora.css?v=89601ebb" />
+    <link rel="stylesheet" href="/ig/bitacora.css?v=8eeeffa3" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-8P429N2KL8"></script>
@@ -241,6 +241,23 @@
       box.addEventListener("click", (event) => {
         if (event.target === box) box.close()
       })
+
+      // Years and shows fade in and rise as they reach the screen. Without
+      // scripting, or with reduced motion, they are simply there.
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches && "IntersectionObserver" in window) {
+        const items = document.querySelectorAll(".bit__year h2, .bit__entry")
+        document.body.classList.add("bit--reveal")
+        const seen = new IntersectionObserver((entries) => {
+          let n = 0
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return
+            entry.target.style.transitionDelay = n++ * 80 + "ms"
+            entry.target.classList.add("is-in")
+            seen.unobserve(entry.target)
+          })
+        }, { rootMargin: "0px 0px -8% 0px" })
+        items.forEach((item) => seen.observe(item))
+      }
     </script>
   </body>
 </html>

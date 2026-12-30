@@ -279,3 +279,21 @@
     transform: none;
   }
 }
+
+/* ---------- Reveal: fade in and rise as the run scrolls by ----------
+   Only once the script has opted in, so content never waits on it. */
+@media (prefers-reduced-motion: no-preference) {
+  .bit--reveal .bit__year h2,
+  .bit--reveal .bit__entry {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition:
+      opacity 0.6s var(--ease),
+      transform 0.6s var(--ease);
+  }
+  .bit--reveal .bit__year h2.is-in,
+  .bit--reveal .bit__entry.is-in {
+    opacity: 1;
+    transform: none;
+  }
+}

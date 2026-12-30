@@ -198,6 +198,23 @@ ${sorted
       box.addEventListener("click", (event) => {
         if (event.target === box) box.close()
       })
+
+      // Years and shows fade in and rise as they reach the screen. Without
+      // scripting, or with reduced motion, they are simply there.
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches && "IntersectionObserver" in window) {
+        const items = document.querySelectorAll(".bit__year h2, .bit__entry")
+        document.body.classList.add("bit--reveal")
+        const seen = new IntersectionObserver((entries) => {
+          let n = 0
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return
+            entry.target.style.transitionDelay = n++ * 80 + "ms"
+            entry.target.classList.add("is-in")
+            seen.unobserve(entry.target)
+          })
+        }, { rootMargin: "0px 0px -8% 0px" })
+        items.forEach((item) => seen.observe(item))
+      }
     </script>
   </body>
 </html>
