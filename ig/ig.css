@@ -216,6 +216,10 @@
   height: 4.5rem;
   margin-inline: 0.25rem;
 }
+/* The laptop one shows more of the laptop, so it stands a little taller. */
+.ig__primary .ig__face {
+  height: 4.9rem;
+}
 .ig__link-text {
   display: grid;
   gap: 0.15rem;
