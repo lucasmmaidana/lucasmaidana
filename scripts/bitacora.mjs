@@ -40,9 +40,9 @@ const MONTHS = {
 const t = {
   es: {
     lang: "es",
-    path: "/actor/bitacora",
-    home: "/actor",
-    other: { lang: "en", href: "/actor/en/bitacora", label: "EN", name: "English" },
+    path: "/actor/bitacora/",
+    home: "/actor/",
+    other: { lang: "en", href: "/actor/en/bitacora/", label: "EN", name: "English" },
     title: "Bitácora de teatro, Lucas Maidana",
     description: "Las obras de teatro que Lucas Maidana fue a ver, con su puntaje.",
     back: "Lucas Maidana",
@@ -64,9 +64,9 @@ const t = {
   },
   en: {
     lang: "en",
-    path: "/actor/en/bitacora",
-    home: "/actor/en",
-    other: { lang: "es", href: "/actor/bitacora", label: "ES", name: "Español" },
+    path: "/actor/en/bitacora/",
+    home: "/actor/en/",
+    other: { lang: "es", href: "/actor/bitacora/", label: "ES", name: "Español" },
     title: "Theatre log, Lucas Maidana",
     description: "The plays Lucas Maidana has been to see, with his rating.",
     back: "Lucas Maidana",
@@ -120,9 +120,9 @@ const page = (c) => {
     <title>${c.title}</title>
     <meta name="description" content="${c.description}" />
     <link rel="canonical" href="${SITE}${c.path}" />
-    <link rel="alternate" hreflang="es" href="${SITE}/actor/bitacora" />
-    <link rel="alternate" hreflang="en" href="${SITE}/actor/en/bitacora" />
-    <link rel="alternate" hreflang="x-default" href="${SITE}/actor/bitacora" />
+    <link rel="alternate" hreflang="es" href="${SITE}/actor/bitacora/" />
+    <link rel="alternate" hreflang="en" href="${SITE}/actor/en/bitacora/" />
+    <link rel="alternate" hreflang="x-default" href="${SITE}/actor/bitacora/" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0a0707" />
     <meta property="og:type" content="website" />

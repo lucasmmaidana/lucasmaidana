@@ -83,8 +83,8 @@ function carousel(p, i, c) {
 const t = {
   es: {
     lang: "es",
-    other: { lang: "en", href: "/actor/en", label: "EN", name: "English" },
-    path: "/actor",
+    other: { lang: "en", href: "/actor/en/", label: "EN", name: "English" },
+    path: "/actor/",
     title: "Lucas Maidana, actor e ingeniero en sistemas de información",
     description: "Experiencia en teatro, formación actoral y links de Lucas Maidana, actor e ingeniero en sistemas de información en Corrientes, Argentina.",
     lead: `${FLAG_AR} Argentina`,
@@ -99,14 +99,14 @@ const t = {
     trainingTitle: "Formación actoral",
     training: "Taller de formación actoral integral para adultos",
     since: "2024 – presente",
-    log: { href: "/actor/bitacora", label: "Bitácora de teatro", sub: "Las obras que fui a ver" },
+    log: { href: "/actor/bitacora/", label: "Bitácora de teatro", sub: "Las obras que fui a ver" },
     photo: (p) => (p.ensemble ? `Lucas en ${p.title}` : `Lucas en ${p.title}, como ${p.role.es}`),
     footer: "Ver mi portfolio de ingeniero",
   },
   en: {
     lang: "en",
-    other: { lang: "es", href: "/actor", label: "ES", name: "Español" },
-    path: "/actor/en",
+    other: { lang: "es", href: "/actor/", label: "ES", name: "Español" },
+    path: "/actor/en/",
     title: "Lucas Maidana, actor and information systems engineer",
     description: "Theatre experience, acting training and links of Lucas Maidana, actor and information systems engineer in Corrientes, Argentina.",
     lead: `${FLAG_AR} Argentina`,
@@ -121,7 +121,7 @@ const t = {
     trainingTitle: "Acting training",
     training: "Comprehensive acting workshop for adults",
     since: "2024 – present",
-    log: { href: "/actor/en/bitacora", label: "Theatre log", sub: "The plays I went to see" },
+    log: { href: "/actor/en/bitacora/", label: "Theatre log", sub: "The plays I went to see" },
     photo: (p) => (p.ensemble ? `Lucas in ${p.title}` : `Lucas in ${p.title}, as ${p.role.en}`),
     footer: "See my engineering portfolio",
   },
@@ -135,9 +135,9 @@ const page = (c) => `<!DOCTYPE html>
     <title>${c.title}</title>
     <meta name="description" content="${c.description}" />
     <link rel="canonical" href="${SITE}${c.path}" />
-    <link rel="alternate" hreflang="es" href="${SITE}/actor" />
-    <link rel="alternate" hreflang="en" href="${SITE}/actor/en" />
-    <link rel="alternate" hreflang="x-default" href="${SITE}/actor" />
+    <link rel="alternate" hreflang="es" href="${SITE}/actor/" />
+    <link rel="alternate" hreflang="en" href="${SITE}/actor/en/" />
+    <link rel="alternate" hreflang="x-default" href="${SITE}/actor/" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0a1220" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)" />

@@ -20,31 +20,31 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.lucasmaidana.me/actor</loc>
+    <loc>https://www.lucasmaidana.me/actor/</loc>
     <lastmod>2026-12-30</lastmod>
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.lucasmaidana.me/actor" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lucasmaidana.me/actor/en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.lucasmaidana.me/actor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.lucasmaidana.me/actor/en/" />
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.lucasmaidana.me/actor/en</loc>
+    <loc>https://www.lucasmaidana.me/actor/en/</loc>
     <lastmod>2026-12-30</lastmod>
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.lucasmaidana.me/actor" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lucasmaidana.me/actor/en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.lucasmaidana.me/actor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.lucasmaidana.me/actor/en/" />
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.lucasmaidana.me/actor/bitacora</loc>
+    <loc>https://www.lucasmaidana.me/actor/bitacora/</loc>
     <lastmod>2026-12-30</lastmod>
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.lucasmaidana.me/actor/bitacora" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lucasmaidana.me/actor/en/bitacora" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.lucasmaidana.me/actor/bitacora/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.lucasmaidana.me/actor/en/bitacora/" />
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://www.lucasmaidana.me/actor/en/bitacora</loc>
+    <loc>https://www.lucasmaidana.me/actor/en/bitacora/</loc>
     <lastmod>2026-12-30</lastmod>
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.lucasmaidana.me/actor/bitacora" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.lucasmaidana.me/actor/en/bitacora" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.lucasmaidana.me/actor/bitacora/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.lucasmaidana.me/actor/en/bitacora/" />
     <priority>0.4</priority>
   </url>
 </urlset>
