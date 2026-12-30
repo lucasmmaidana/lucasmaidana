@@ -15,16 +15,16 @@
   status = 200
   force = true
 
-# The theatre log moved to www.lucasmaidana.me/actor/bitacora with the actor page.
+# The theatre log moved to www.lucasmaidana.me/actor/bitacora/ with the actor page.
 [[redirects]]
   from = "https://ig.lucasmaidana.me/bitacora"
-  to = "https://www.lucasmaidana.me/actor/bitacora"
+  to = "https://www.lucasmaidana.me/actor/bitacora/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://ig.lucasmaidana.me/en/bitacora"
-  to = "https://www.lucasmaidana.me/actor/en/bitacora"
+  to = "https://www.lucasmaidana.me/actor/en/bitacora/"
   status = 301
   force = true
 
@@ -37,7 +37,7 @@
 
 [[redirects]]
   from = "https://ig.lucasmaidana.me/actor"
-  to = "https://www.lucasmaidana.me/actor"
+  to = "https://www.lucasmaidana.me/actor/"
   status = 301
   force = true
 
