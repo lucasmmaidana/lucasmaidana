@@ -73,7 +73,6 @@ function carousel(p, i, c) {
             <div class="ig__slides"${visible > 1 ? ' tabindex="0"' : ""} role="group" aria-label="${c.gallery(p)}">
               ${slides.map(slide).join("\n              ")}
             </div>
-            <span class="ig__count" aria-hidden="true">1/${visible}</span>
             <button class="ig__nav ig__nav--prev" type="button" tabindex="-1" aria-hidden="true" disabled>${PREV}</button>
             <button class="ig__nav ig__nav--next" type="button" tabindex="-1" aria-hidden="true">${NEXT}</button>
             <div class="ig__dots" aria-hidden="true">${slides.map((m, n) => `<span${n ? "" : ' class="is-on"'}${hide(m)}></span>`).join("")}</div>
@@ -272,7 +271,7 @@ ${plays
         video.load()
       })
 
-      // Carousels: swipe, arrow keys or the arrow buttons; dots and count follow.
+      // Carousels: swipe, arrow keys or the arrow buttons; the dots follow.
       const visibleSlides = (track) => [...track.children].filter((slide) => !slide.hidden)
       const current = (track) => {
         const list = visibleSlides(track)
@@ -280,9 +279,8 @@ ${plays
       }
       document.querySelectorAll(".ig__slides").forEach((track) => {
         const box = track.parentElement
-        const count = box.querySelector(".ig__count")
-        if (!count) return
         const prev = box.querySelector(".ig__nav--prev")
+        if (!prev) return
         const next = box.querySelector(".ig__nav--next")
         let shown = 0
         const sync = (force) => {
@@ -291,7 +289,6 @@ ${plays
           if (n === shown && force !== true) return
           shown = n
           box.querySelectorAll(".ig__dots span:not([hidden])").forEach((dot, k) => dot.classList.toggle("is-on", k === n))
-          count.textContent = n + 1 + "/" + total
           prev.disabled = n === 0
           next.disabled = n === total - 1
           update()

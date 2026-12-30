@@ -447,7 +447,7 @@ a.ig__slide:focus-visible {
   outline-offset: -3px;
 }
 
-/* Instagram-style indicators: dots at the foot, a count at the top right. */
+/* Instagram-style indicators: dots at the foot. */
 .ig__dots {
   position: absolute;
   left: 50%;
@@ -471,19 +471,6 @@ a.ig__slide:focus-visible {
 .ig__dots span.is-on {
   opacity: 1;
   transform: scale(1.2);
-}
-.ig__count {
-  position: absolute;
-  top: 0.7rem;
-  right: 0.7rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  background: var(--scrim);
-  color: var(--on-scrim);
-  font-size: 0.75rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
 }
 /* Arrow buttons for a mouse; touch swipes and the keyboard uses arrow keys. */
 .ig__nav {
@@ -537,7 +524,7 @@ a.ig__slide:focus-visible {
   display: none;
 }
 /* A reel card shows no carousel controls until its photo joins as slide 2. */
-.ig__card-media[data-single] :is(.ig__count, .ig__dots, .ig__nav) {
+.ig__card-media[data-single] :is(.ig__dots, .ig__nav) {
   display: none;
 }
 .ig__card-body {

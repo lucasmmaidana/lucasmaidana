@@ -30,6 +30,10 @@ const log = [
   { title: "Invasiones I", venue: "Teatro San Martín", date: "2026-05", stars: 4.5, poster: { slug: "invasiones-i", w: 960, h: 400 } },
   { title: "Hairspray", venue: "Teatro Coliseo", date: "2026-05", stars: 5, poster: { slug: "hairspray", w: 960, h: 400 } },
   { title: "Esperando la carroza", venue: "Teatro Broadway", date: "2025-03", stars: 2.5, poster: { slug: "esperando-la-carroza", w: 1440, h: 500 } },
+  { title: "La ballena", venue: "Teatro Juan de Vera", date: "2026-04", stars: 4, poster: { slug: "la-ballena", w: 800, h: 1423 } },
+  { title: "Se necesita un cadáver", venue: "Sociedad Libanesa de Corrientes", date: "2026-08", stars: 4.5, poster: { slug: "se-necesita-un-cadaver", w: 1024, h: 683 } },
+  { title: "El hombre inesperado", venue: "Teatro Juan de Vera", date: "2026-09", stars: 2.5, poster: { slug: "el-hombre-inesperado", w: 1000, h: 1333 } },
+  { title: "El cuarto de Verónica", venue: "Teatro Juan de Vera", date: "2026-10", stars: 4, poster: { slug: "el-cuarto-de-veronica", w: 800, h: 800 } },
 ]
 
 const MONTHS = {
@@ -48,7 +52,6 @@ const t = {
     back: "Lucas Maidana",
     heading: "Bitácora de teatro",
     platea: "Lucas de espaldas, sentado en una butaca roja, aplaudiendo hacia el escenario con el telón abierto",
-    top: "Volver arriba",
     lead: "Las obras que fui a ver, de la más reciente a la más vieja.",
     count: (n) => `${n} ${n === 1 ? "función" : "funciones"}`,
     month: (d) => {
@@ -72,7 +75,6 @@ const t = {
     back: "Lucas Maidana",
     heading: "Theatre log",
     platea: "Lucas from behind, sitting in a red seat, applauding towards the stage with the curtain open",
-    top: "Back to top",
     lead: "The plays I went to see, newest first.",
     count: (n) => `${n} ${n === 1 ? "show" : "shows"}`,
     month: (d) => {
@@ -196,7 +198,6 @@ ${sorted
         loading="lazy"
         decoding="async"
       />
-      <a class="bit__top" href="#">${c.top}</a>
     </footer>
     <script>
       // Posters open whole in a lightbox; the list shows a crop on the title.
