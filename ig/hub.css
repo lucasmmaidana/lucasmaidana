@@ -185,18 +185,19 @@
   left: var(--feet-x, 50%);
   bottom: 1%;
   width: var(--feet-w, 55%);
-  height: 6%;
+  height: 9%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.18) 60%, transparent);
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.1) 55%, transparent);
+  filter: blur(6px);
   transform: translate(-50%, 50%);
 }
 .hub__half--actor .hub__figure {
   --feet-x: 32.5%;
-  --feet-w: 58%;
+  --feet-w: 72%;
 }
 .hub__half--eng .hub__figure {
   --feet-x: 65%;
-  --feet-w: 66%;
+  --feet-w: 80%;
 }
 /* The animation takes over from the still once its first frame is drawn. */
 .hub__figure canvas {
