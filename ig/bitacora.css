@@ -233,8 +233,6 @@
    too, so it never shows a hard edge. */
 .bit__foot {
   position: relative;
-  padding-bottom: 2rem;
-  text-align: center;
   overflow-x: clip;
 }
 .bit__foot img {
@@ -248,8 +246,9 @@
   mask: linear-gradient(transparent, #000 22%), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
   mask-composite: intersect;
 }
+/* On a phone the picture is the last word: no link under or over it. */
 .bit__top {
-  display: inline-flex;
+  display: none;
   align-items: center;
   min-height: 2.5rem;
   padding: 0 1rem;
@@ -271,10 +270,8 @@
 }
 /* With room to spare, the link sits on the stalls, below the seat backs. */
 @media (min-width: 48rem) {
-  .bit__foot {
-    padding-bottom: 0;
-  }
   .bit__top {
+    display: inline-flex;
     position: absolute;
     bottom: 1.25rem;
     left: 50%;
