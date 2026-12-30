@@ -61,7 +61,7 @@
             <span class="hub__sub">Theatre, reels and training</span>
           </span>
           <span class="hub__figure" style="aspect-ratio: 340 / 560; --dx: 17.5%">
-            <img src="/img/hub/actor.webp?v=2fd98624" alt="" width="340" height="560" decoding="async" />
+            <img src="/img/hub/actor.webp?v=2fd98624" alt="" width="340" height="560" fetchpriority="high" />
             <canvas width="340" height="560" data-clip="/video/hub-actor.mp4?v=edadbbad"></canvas>
           </span>
         </a>
@@ -71,7 +71,7 @@
             <span class="hub__sub">Frontend, projects and resume</span>
           </span>
           <span class="hub__figure" style="aspect-ratio: 258 / 560; --dx: -13%">
-            <img src="/img/hub/eng.webp?v=6da5302f" alt="" width="258" height="560" decoding="async" />
+            <img src="/img/hub/eng.webp?v=6da5302f" alt="" width="258" height="560" fetchpriority="high" />
             <canvas width="258" height="560" data-clip="/video/hub-eng.mp4?v=a7dde152"></canvas>
           </span>
         </a>
@@ -273,8 +273,16 @@
         video.setAttribute("playsinline", "")
         video.setAttribute("aria-hidden", "true")
         video.className = "hub__clip-src"
-        video.src = canvas.dataset.clip
         canvas.after(video)
+        // The still (the loop's first frame) loads first, so there is always
+        // a figure on screen; the video starts downloading once it is in.
+        const img = canvas.parentElement.querySelector("img")
+        const load = () => (video.src = canvas.dataset.clip)
+        if (img.complete) load()
+        else {
+          img.addEventListener("load", load, { once: true })
+          img.addEventListener("error", load, { once: true })
+        }
         const draw = () => {
           if (video.readyState >= 2) {
             if (canvas.width !== video.videoWidth) {

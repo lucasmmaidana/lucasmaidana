@@ -66,7 +66,7 @@ const half = (side, c) => {
             <span class="hub__sub">${c[side].sub}</span>
           </span>
           <span class="hub__figure" style="aspect-ratio: ${f.w} / ${f.h}${f.dx ? `; --dx: ${f.dx}%` : ""}">
-            <img src="${IMG(f.still)}" alt="" width="${f.w}" height="${f.h}" decoding="async" />${
+            <img src="${IMG(f.still)}" alt="" width="${f.w}" height="${f.h}" fetchpriority="high" />${
               f.clip ? `\n            <canvas width="${f.w}" height="${f.h}" data-clip="${IMG(f.clip)}"></canvas>` : ""
             }
           </span>
@@ -329,8 +329,16 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         video.setAttribute("playsinline", "")
         video.setAttribute("aria-hidden", "true")
         video.className = "hub__clip-src"
-        video.src = canvas.dataset.clip
         canvas.after(video)
+        // The still (the loop's first frame) loads first, so there is always
+        // a figure on screen; the video starts downloading once it is in.
+        const img = canvas.parentElement.querySelector("img")
+        const load = () => (video.src = canvas.dataset.clip)
+        if (img.complete) load()
+        else {
+          img.addEventListener("load", load, { once: true })
+          img.addEventListener("error", load, { once: true })
+        }
         const draw = () => {
           if (video.readyState >= 2) {
             if (canvas.width !== video.videoWidth) {
