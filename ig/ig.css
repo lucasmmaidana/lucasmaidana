@@ -387,17 +387,6 @@
 .ig__slide.is-playing video {
   opacity: 1;
 }
-/* Parallax on the first slide: the photo is a little taller than its frame and
-   the page script slides it (--px, at most 6% of the frame) as the card scrolls. */
-@media (prefers-reduced-motion: no-preference) {
-  .ig__slide:first-child img,
-  .ig__slide:first-child video {
-    top: -7%;
-    height: 114%;
-    transform: translate3d(0, var(--px, 0px), 0);
-    will-change: transform;
-  }
-}
 a.ig__slide {
   cursor: pointer;
 }
