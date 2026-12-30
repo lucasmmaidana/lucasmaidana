@@ -26,7 +26,7 @@
     />
     <link rel="stylesheet" href="/styles.css?v=99e07831" />
     <link rel="stylesheet" href="/ig/ig.css?v=45f242af" />
-    <link rel="stylesheet" href="/ig/hub.css?v=1dcf7ee4" />
+    <link rel="stylesheet" href="/ig/hub.css?v=fc6aed01" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-8P429N2KL8"></script>
@@ -58,14 +58,19 @@
             <span class="hub__title">Actor</span>
             <span class="hub__sub">Theatre, reels and training</span>
           </span>
-          <img class="hub__figure" src="/img/lucas-memoji.webp?v=cd027f25" alt="" width="800" height="866" decoding="async" />
+          <span class="hub__figure" style="aspect-ratio: 413 / 560">
+            <img src="/img/hub/actor.webp?v=1656a626" alt="" width="413" height="560" decoding="async" />
+          </span>
         </a>
         <a class="hub__half hub__half--eng" href="https://www.lucasmaidana.me/" data-side="eng">
           <span class="hub__label">
             <span class="hub__title">Engineer</span>
             <span class="hub__sub">Frontend, projects and resume</span>
           </span>
-          <img class="hub__figure" src="/img/teatro/memoji-laptop.webp?v=9a5b9d21" alt="" width="376" height="400" decoding="async" />
+          <span class="hub__figure" style="aspect-ratio: 264 / 560">
+            <img src="/img/hub/eng.webp?v=a914fa8e" alt="" width="264" height="560" decoding="async" />
+            <canvas width="264" height="560" data-clip="/video/hub-eng.mp4?v=b504997b"></canvas>
+          </span>
         </a>
         <span class="hub__knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></span>
       </nav>
@@ -130,6 +135,60 @@
         // Keep the browser's own link drag from stealing the swipe.
         link.addEventListener("dragstart", (e) => e.preventDefault())
       })
+      // Animated figures: the MP4 carries colour on top and alpha below; WebGL
+      // puts them back together on a transparent canvas. Until the first frame
+      // is drawn (or without WebGL, or with reduced motion) the still shows.
+      const playClip = (canvas) => {
+        const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true })
+        if (!gl) return
+        const shader = (type, src) => {
+          const s = gl.createShader(type)
+          gl.shaderSource(s, src)
+          gl.compileShader(s)
+          return s
+        }
+        const prog = gl.createProgram()
+        gl.attachShader(prog, shader(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x+1.,1.-p.y)*.5;gl_Position=vec4(p,0.,1.);}"))
+        gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, "precision mediump float;uniform sampler2D t;varying vec2 uv;void main(){vec3 c=texture2D(t,vec2(uv.x,min(uv.y*.5,.499))).rgb;float a=texture2D(t,vec2(uv.x,max(.5+uv.y*.5,.501))).r;gl_FragColor=vec4(c,a);}"))
+        gl.linkProgram(prog)
+        gl.useProgram(prog)
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+        const loc = gl.getAttribLocation(prog, "p")
+        gl.enableVertexAttribArray(loc)
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+        ;[gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE))
+        ;[gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR))
+        const video = document.createElement("video")
+        video.muted = true
+        video.loop = true
+        video.playsInline = true
+        video.setAttribute("playsinline", "")
+        video.setAttribute("aria-hidden", "true")
+        video.className = "hub__clip-src"
+        video.src = canvas.dataset.clip
+        canvas.after(video)
+        const draw = () => {
+          if (video.readyState >= 2) {
+            if (canvas.width !== video.videoWidth) {
+              canvas.width = video.videoWidth
+              canvas.height = video.videoHeight / 2
+              gl.viewport(0, 0, canvas.width, canvas.height)
+            }
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video)
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+            canvas.parentElement.classList.add("is-live")
+          }
+          if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(draw)
+          else requestAnimationFrame(draw)
+        }
+        video.addEventListener("playing", draw, { once: true })
+        // Play only while the split is on screen.
+        new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause())).observe(split)
+      }
+      if (!still.matches) split.querySelectorAll("canvas[data-clip]").forEach(playClip)
+
       // Coming back with the Back button shows the split again, not a full half.
       addEventListener("pageshow", (e) => {
         if (!e.persisted) return

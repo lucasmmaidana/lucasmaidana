@@ -16,11 +16,14 @@ const IMG = (path) => path + "?v=" + v(path)
 const SITE = "https://ig.lucasmaidana.me"
 const MAIN = "https://www.lucasmaidana.me"
 
-// The two figures. Stand-ins until the full-body animated memojis arrive:
-// then point src at the animated WebP and still at its first frame.
+// The two full-body memojis. still: a transparent WebP, shown at once and to
+// anyone who asks for reduced motion. clip: an H.264 MP4 with the colour
+// (premultiplied) in its top half and the alpha as grey in the bottom half,
+// recombined in WebGL by the page script; its first frame matches the still.
+// Both come from Gemini green-screen videos via scripts/memoji-clip.py.
 const FIGURES = {
-  actor: { src: "/img/lucas-memoji.webp", w: 800, h: 866 },
-  eng: { src: "/img/teatro/memoji-laptop.webp", w: 376, h: 400 },
+  actor: { still: "/img/hub/actor.webp", w: 413, h: 560 },
+  eng: { still: "/img/hub/eng.webp", w: 264, h: 560, clip: "/video/hub-eng.mp4" },
 }
 
 const FLAG_AR = `<svg class="ig__flag" viewBox="0 0 36 26" aria-hidden="true" focusable="false"><clipPath id="flag-ar"><rect width="36" height="26" rx="4"/></clipPath><g clip-path="url(#flag-ar)"><rect width="36" height="26" fill="#74acdf"/><rect y="8.67" width="36" height="8.67" fill="#fff"/><circle cx="18" cy="13" r="2.6" fill="#f6b40e" stroke="#85340a" stroke-width=".5"/></g></svg>`
@@ -62,7 +65,11 @@ const half = (side, c) => {
             <span class="hub__title">${c[side].title}</span>
             <span class="hub__sub">${c[side].sub}</span>
           </span>
-          <img class="hub__figure" src="${IMG(f.src)}" alt="" width="${f.w}" height="${f.h}" decoding="async" />
+          <span class="hub__figure" style="aspect-ratio: ${f.w} / ${f.h}">
+            <img src="${IMG(f.still)}" alt="" width="${f.w}" height="${f.h}" decoding="async" />${
+              f.clip ? `\n            <canvas width="${f.w}" height="${f.h}" data-clip="${IMG(f.clip)}"></canvas>` : ""
+            }
+          </span>
         </a>`
 }
 
@@ -185,6 +192,60 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         // Keep the browser's own link drag from stealing the swipe.
         link.addEventListener("dragstart", (e) => e.preventDefault())
       })
+      // Animated figures: the MP4 carries colour on top and alpha below; WebGL
+      // puts them back together on a transparent canvas. Until the first frame
+      // is drawn (or without WebGL, or with reduced motion) the still shows.
+      const playClip = (canvas) => {
+        const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true })
+        if (!gl) return
+        const shader = (type, src) => {
+          const s = gl.createShader(type)
+          gl.shaderSource(s, src)
+          gl.compileShader(s)
+          return s
+        }
+        const prog = gl.createProgram()
+        gl.attachShader(prog, shader(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x+1.,1.-p.y)*.5;gl_Position=vec4(p,0.,1.);}"))
+        gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, "precision mediump float;uniform sampler2D t;varying vec2 uv;void main(){vec3 c=texture2D(t,vec2(uv.x,min(uv.y*.5,.499))).rgb;float a=texture2D(t,vec2(uv.x,max(.5+uv.y*.5,.501))).r;gl_FragColor=vec4(c,a);}"))
+        gl.linkProgram(prog)
+        gl.useProgram(prog)
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+        const loc = gl.getAttribLocation(prog, "p")
+        gl.enableVertexAttribArray(loc)
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+        ;[gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE))
+        ;[gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR))
+        const video = document.createElement("video")
+        video.muted = true
+        video.loop = true
+        video.playsInline = true
+        video.setAttribute("playsinline", "")
+        video.setAttribute("aria-hidden", "true")
+        video.className = "hub__clip-src"
+        video.src = canvas.dataset.clip
+        canvas.after(video)
+        const draw = () => {
+          if (video.readyState >= 2) {
+            if (canvas.width !== video.videoWidth) {
+              canvas.width = video.videoWidth
+              canvas.height = video.videoHeight / 2
+              gl.viewport(0, 0, canvas.width, canvas.height)
+            }
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video)
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+            canvas.parentElement.classList.add("is-live")
+          }
+          if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(draw)
+          else requestAnimationFrame(draw)
+        }
+        video.addEventListener("playing", draw, { once: true })
+        // Play only while the split is on screen.
+        new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause())).observe(split)
+      }
+      if (!still.matches) split.querySelectorAll("canvas[data-clip]").forEach(playClip)
+
       // Coming back with the Back button shows the split again, not a full half.
       addEventListener("pageshow", (e) => {
         if (!e.persisted) return
