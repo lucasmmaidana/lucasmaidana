@@ -189,7 +189,7 @@ ${sorted
       <img
         src="/img/bitacora/platea-1600.webp"
         srcset="/img/bitacora/platea-800.webp 800w, /img/bitacora/platea-1600.webp 1600w"
-        sizes="(min-width: 64rem) 64rem, 100vw"
+        sizes="(min-width: 48rem) 48rem, 100vw"
         width="1600"
         height="900"
         alt="${c.platea}"

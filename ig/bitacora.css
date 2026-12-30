@@ -238,7 +238,7 @@
 .bit__foot img {
   display: block;
   width: 100%;
-  max-width: 64rem;
+  max-width: 48rem;
   height: auto;
   margin-inline: auto;
   -webkit-mask: linear-gradient(transparent, #000 22%), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
@@ -276,14 +276,6 @@
     bottom: 1.25rem;
     left: 50%;
     transform: translateX(-50%);
-  }
-}
-@media (min-width: 64rem) {
-  .bit__foot img {
-    -webkit-mask: linear-gradient(transparent, #000 22%), linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
-    -webkit-mask-composite: source-in;
-    mask: linear-gradient(transparent, #000 22%), linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
-    mask-composite: intersect;
   }
 }
 
