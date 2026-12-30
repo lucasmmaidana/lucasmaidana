@@ -154,6 +154,7 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       let start = null
       let dragged = false
       split.addEventListener("pointerdown", (e) => {
+        touched = true
         if (leaving || (e.pointerType === "mouse" && e.button !== 0)) return
         start = { x: e.clientX, y: e.clientY, id: e.pointerId }
         dragged = false
@@ -244,6 +245,31 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause())).observe(split)
       }
       if (!still.matches) split.querySelectorAll("canvas[data-clip]").forEach(playClip)
+
+      // Every few seconds the seam leans to one side and springs back, to say
+      // "this slides". It alternates sides and stops for good once the visitor
+      // touches, drags or points at the split. Not with reduced motion.
+      let touched = false
+      let onScreen = false
+      new IntersectionObserver(([e]) => (onScreen = e.isIntersecting), { threshold: 0.5 }).observe(split)
+      split.addEventListener("pointerenter", () => (touched = true))
+      split.addEventListener("focusin", () => (touched = true))
+      let side = 1
+      const nudge = () => {
+        if (touched || leaving || still.matches || !onScreen || document.hidden) return
+        split.classList.add("is-nudging")
+        const steps = [50 + 7 * side, 50 - 2 * side, 50]
+        steps.forEach((n, i) => setTimeout(() => !touched && !leaving && set(n), i * 260))
+        setTimeout(() => {
+          split.classList.remove("is-nudging")
+          if (!touched && !leaving) split.style.removeProperty("--split")
+        }, steps.length * 260)
+        side = -side
+      }
+      setTimeout(() => {
+        nudge()
+        setInterval(nudge, 5000)
+      }, 2200)
 
       // Coming back with the Back button shows the split again, not a full half.
       addEventListener("pageshow", (e) => {

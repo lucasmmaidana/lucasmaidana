@@ -51,6 +51,13 @@
 .hub__split.is-dragging {
   transition: none;
 }
+/* The hint nudge: a quick lean and spring back (see the page script). */
+.hub__split.is-nudging {
+  transition-duration: 0.26s;
+}
+.hub__split.is-nudging .hub__knob {
+  transition-duration: 0.26s;
+}
 
 .hub__half {
   position: relative;
