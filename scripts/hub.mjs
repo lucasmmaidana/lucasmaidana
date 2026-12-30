@@ -25,7 +25,7 @@ const MAIN = "https://www.lucasmaidana.me"
 // body (not the whole picture, laptop included) sits in the middle.
 const FIGURES = {
   actor: { still: "/img/hub/actor.webp", w: 340, h: 560, dx: 17.5, clip: "/video/hub-actor.mp4" },
-  eng: { still: "/img/hub/eng.webp", w: 262, h: 560, dx: -13, clip: "/video/hub-eng.mp4" },
+  eng: { still: "/img/hub/eng.webp", w: 258, h: 560, dx: -13, clip: "/video/hub-eng.mp4" },
 }
 
 const FLAG_AR = `<svg class="ig__flag" viewBox="0 0 36 26" aria-hidden="true" focusable="false"><clipPath id="flag-ar"><rect width="36" height="26" rx="4"/></clipPath><g clip-path="url(#flag-ar)"><rect width="36" height="26" fill="#74acdf"/><rect y="8.67" width="36" height="8.67" fill="#fff"/><circle cx="18" cy="13" r="2.6" fill="#f6b40e" stroke="#85340a" stroke-width=".5"/></g></svg>`
