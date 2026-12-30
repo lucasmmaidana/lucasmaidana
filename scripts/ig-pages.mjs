@@ -330,21 +330,7 @@ ${plays
           card.style.setProperty("--depth", d.toFixed(3))
         })
       }
-      // Parallax: the first photo of each card drifts a little slower than the
-      // page, so it lags behind the frame as the card scrolls past.
-      const media = cards.map((card) => card.querySelector(".ig__card-media"))
-      const parallax = () => {
-        const vh = innerHeight
-        media.forEach((box) => {
-          if (stillPlease.matches) return box.style.removeProperty("--px")
-          const r = box.getBoundingClientRect()
-          if (r.bottom < -vh || r.top > 2 * vh) return
-          const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh))
-          box.style.setProperty("--px", (-p * r.height * 0.06).toFixed(1) + "px")
-        })
-      }
       const update = () => {
-        parallax()
         depth()
         cards.forEach((card, i) => {
           const next = cards[i + 1]
