@@ -172,8 +172,12 @@
   stroke-linejoin: round;
 }
 
-/* Phones: the split runs edge to edge, without side margins or corners. */
+/* Phones: the split runs edge to edge and down to the bottom of the
+   screen, without margins or corners. */
 @media (max-width: 47.99rem) {
+  .hub__wrap {
+    padding-bottom: 0;
+  }
   .hub__split {
     margin-inline: calc(50% - 50vw);
     border-radius: 0;
