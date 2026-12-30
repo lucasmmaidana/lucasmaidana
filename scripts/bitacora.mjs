@@ -32,6 +32,7 @@ const log = [
   { title: "Esperando la carroza", venue: "Teatro Broadway", date: "2025-03", stars: 2.5, poster: { slug: "esperando-la-carroza", w: 1440, h: 500 } },
   { title: "La ballena", venue: "Teatro Juan de Vera", date: "2026-04", stars: 4, poster: { slug: "la-ballena", w: 800, h: 1423 } },
   { title: "Se necesita un cadáver", venue: "Sociedad Libanesa de Corrientes", date: "2026-08", stars: 4.5, poster: { slug: "se-necesita-un-cadaver", w: 1024, h: 683 } },
+  { title: "Teresita, una vida de mierda", venue: "Espacio Mariño", date: "2026-08", stars: 4.5, poster: { slug: "teresita", w: 800, h: 909 } },
   { title: "El hombre inesperado", venue: "Teatro Juan de Vera", date: "2026-09", stars: 2.5, poster: { slug: "el-hombre-inesperado", w: 1000, h: 1333 } },
   { title: "El cuarto de Verónica", venue: "Teatro Juan de Vera", date: "2026-10", stars: 4, poster: { slug: "el-cuarto-de-veronica", w: 800, h: 800 } },
 ]
