@@ -179,8 +179,15 @@
     padding-bottom: 0;
   }
   .hub__split {
+    --safe-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
     margin-inline: calc(50% - 50vw);
     border-radius: 0;
+  }
+  /* The figures stand clear of the screen's bottom edge, the home
+     indicator and the browser's toolbar; their head stays where it was. */
+  .hub__figure {
+    bottom: var(--safe-bottom);
+    height: min(calc(76% - var(--safe-bottom)), 30rem);
   }
 }
 

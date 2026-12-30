@@ -77,7 +77,7 @@ const page = (c) => `<!DOCTYPE html>
 <html lang="${c.lang}">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>${c.title}</title>
     <meta name="description" content="${c.description}" />
     <link rel="canonical" href="${SITE}${c.path}" />
