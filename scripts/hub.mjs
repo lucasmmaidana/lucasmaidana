@@ -149,6 +149,7 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       const knob = split.querySelector(".hub__knob")
       const clamp = (n, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n))
       let s = 50
+      let vel = 0 // the running spring's speed, for a spring that takes over
       // Everything is written straight onto the elements that move (no CSS
       // variable on the parent, no layout): clip-path for the halves,
       // transform for the figures and the knob, opacity for the labels.
@@ -188,6 +189,7 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
             v += (-k * (s - target) - c * v) * h
             s += v * h
           }
+          vel = v
           if (Math.abs(s - target) < 0.05 && Math.abs(v) < 0.5) {
             render(target)
             spring = null
@@ -371,7 +373,9 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       let side = 1
       const nudge = () => {
         if (touched || leaving || spring || still.matches || !onScreen || document.hidden) return
-        springTo(50, { v: 140 * side, damping: 0.45, response: 0.55 })
+        // A slow lean out and a slow return, no kick and no bounce: the seam
+        // eases away from rest and drifts back, carrying its speed through.
+        springTo(50 + 5.5 * side, { damping: 1, response: 0.8, done: () => springTo(50, { v: vel, damping: 1, response: 0.9 }) })
         side = -side
       }
       setTimeout(() => {
