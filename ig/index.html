@@ -25,7 +25,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600&display=swap"
     />
     <link rel="stylesheet" href="/styles.css?v=99e07831" />
-    <link rel="stylesheet" href="/ig/ig.css?v=0abdf44a" />
+    <link rel="stylesheet" href="/ig/ig.css?v=7bc75fe8" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-8P429N2KL8"></script>
@@ -323,7 +323,21 @@
           card.style.setProperty("--depth", d.toFixed(3))
         })
       }
+      // Parallax: the first photo of each card drifts a little slower than the
+      // page, so it lags behind the frame as the card scrolls past.
+      const media = cards.map((card) => card.querySelector(".ig__card-media"))
+      const parallax = () => {
+        const vh = innerHeight
+        media.forEach((box) => {
+          if (stillPlease.matches) return box.style.removeProperty("--px")
+          const r = box.getBoundingClientRect()
+          if (r.bottom < -vh || r.top > 2 * vh) return
+          const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh))
+          box.style.setProperty("--px", (-p * r.height * 0.06).toFixed(1) + "px")
+        })
+      }
       const update = () => {
+        parallax()
         depth()
         cards.forEach((card, i) => {
           const next = cards[i + 1]
