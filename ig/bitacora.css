@@ -73,11 +73,7 @@
   font-size: 1.05rem;
 }
 .bit__count {
-  display: inline-block;
   margin: 1.25rem 0 0;
-  padding: 0.3rem 0.85rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
   color: var(--gold);
   font-size: 0.85rem;
   font-weight: 600;
@@ -161,11 +157,7 @@
   font-size: 0.85rem;
 }
 .bit__again {
-  padding: 0.1rem 0.55rem;
-  border: 1px solid var(--gold-dim);
-  border-radius: 999px;
   color: var(--gold);
-  font-size: 0.75rem;
   font-weight: 600;
 }
 .bit__info h3 {
@@ -247,38 +239,6 @@
   mask-composite: intersect;
 }
 /* On a phone the picture is the last word: no link under or over it. */
-.bit__top {
-  display: none;
-  align-items: center;
-  min-height: 2.5rem;
-  padding: 0 1rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgb(10 7 7 / 0.7);
-  color: var(--ink);
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.bit__top:hover {
-  border-color: var(--gold-dim);
-}
-.bit__top:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 3px;
-}
-/* With room to spare, the link sits on the stalls, below the seat backs. */
-@media (min-width: 48rem) {
-  .bit__top {
-    display: inline-flex;
-    position: absolute;
-    bottom: 1.25rem;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-}
-
 /* ---------- Lightbox: the whole poster, never cropped ---------- */
 .bit__lightbox {
   max-width: min(100vw - 2rem, 60rem);

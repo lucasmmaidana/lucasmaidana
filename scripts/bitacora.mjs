@@ -48,7 +48,6 @@ const t = {
     back: "Lucas Maidana",
     heading: "Bitácora de teatro",
     platea: "Lucas de espaldas, sentado en una butaca roja, aplaudiendo hacia el escenario con el telón abierto",
-    top: "Volver arriba",
     lead: "Las obras que fui a ver, de la más reciente a la más vieja.",
     count: (n) => `${n} ${n === 1 ? "función" : "funciones"}`,
     month: (d) => {
@@ -72,7 +71,6 @@ const t = {
     back: "Lucas Maidana",
     heading: "Theatre log",
     platea: "Lucas from behind, sitting in a red seat, applauding towards the stage with the curtain open",
-    top: "Back to top",
     lead: "The plays I went to see, newest first.",
     count: (n) => `${n} ${n === 1 ? "show" : "shows"}`,
     month: (d) => {
@@ -196,7 +194,6 @@ ${sorted
         loading="lazy"
         decoding="async"
       />
-      <a class="bit__top" href="#">${c.top}</a>
     </footer>
     <script>
       // Posters open whole in a lightbox; the list shows a crop on the title.
