@@ -14,6 +14,10 @@ const CSS = { site: "/styles.css?v=" + v("/styles.css"), ig: "/ig/ig.css?v=" + v
 // new version shows at once instead of after the week-long image cache.
 const IMG = (path) => path + "?v=" + v(path)
 
+// Argentine flag drawn in SVG, so it looks the same everywhere: Windows has
+// no flag emoji and would show the letters "AR" instead.
+const FLAG_AR = `<svg class="ig__flag" viewBox="0 0 36 26" aria-hidden="true" focusable="false"><clipPath id="flag-ar"><rect width="36" height="26" rx="4"/></clipPath><g clip-path="url(#flag-ar)"><rect width="36" height="26" fill="#74acdf"/><rect y="8.67" width="36" height="8.67" fill="#fff"/><circle cx="18" cy="13" r="2.6" fill="#f6b40e" stroke="#85340a" stroke-width=".5"/></g></svg>`
+
 const SITE = "https://ig.lucasmaidana.me"
 
 const SOCIAL = [
@@ -82,7 +86,7 @@ const t = {
     path: "/",
     title: "Lucas Maidana, actor e ingeniero en sistemas de información",
     description: "Experiencia en teatro, formación actoral y links de Lucas Maidana, actor e ingeniero en sistemas de información en Corrientes, Argentina.",
-    lead: '<span aria-hidden="true">🇦🇷</span> Argentina',
+    lead: `${FLAG_AR} Argentina`,
     portfolio: { label: "Portfolio de ingeniero", sub: "Proyectos, experiencia y CV" },
     theatreTitle: "Experiencia en teatro",
     sheet: "Ver ficha de la obra",
@@ -104,7 +108,7 @@ const t = {
     path: "/en",
     title: "Lucas Maidana, actor and information systems engineer",
     description: "Theatre experience, acting training and links of Lucas Maidana, actor and information systems engineer in Corrientes, Argentina.",
-    lead: '<span aria-hidden="true">🇦🇷</span> Argentina',
+    lead: `${FLAG_AR} Argentina`,
     portfolio: { label: "Engineering portfolio", sub: "Projects, experience and resume" },
     theatreTitle: "Theatre experience",
     sheet: "See the play's page",

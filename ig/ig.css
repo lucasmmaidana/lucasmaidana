@@ -571,3 +571,14 @@ a.ig__slide:focus-visible {
     top: var(--side-top, 3.5rem);
   }
 }
+
+/* Inline flag in the lead, sized like an emoji. */
+.ig__flag {
+  display: inline-block;
+  width: 1.3em;
+  height: auto;
+  margin-right: 0.15em;
+  vertical-align: -0.15em;
+  border-radius: 0.2em;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+}
