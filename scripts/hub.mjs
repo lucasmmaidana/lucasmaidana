@@ -24,7 +24,7 @@ const MAIN = "https://www.lucasmaidana.me"
 // dx: how far to shift the figure sideways, in % of its own width, so the
 // body (not the whole picture, laptop included) sits in the middle.
 const FIGURES = {
-  actor: { still: "/img/hub/actor.webp", w: 413, h: 560 },
+  actor: { still: "/img/hub/actor.webp", w: 340, h: 560, dx: 17.5, clip: "/video/hub-actor.mp4" },
   eng: { still: "/img/hub/eng.webp", w: 264, h: 560, dx: -13, clip: "/video/hub-eng.mp4" },
 }
 

@@ -1,9 +1,11 @@
 """Turns a green-screen memoji video (from Gemini) into the hub's animation.
 
-    python3 scripts/memoji-clip.py VIDEO START END NAME [HEIGHT]
+    python3 scripts/memoji-clip.py VIDEO START END NAME [HEIGHT] [FADE]
 
 START and END are frame numbers (24 fps) of a stretch whose first and last
-frames match, so it loops without a jump. Writes:
+frames match, so it loops without a jump. When they only nearly match, FADE
+blends the last FADE frames into the ones just before START (needs
+START >= FADE), so the loop's end flows into its start. Writes:
   video/hub-NAME.mp4   H.264, premultiplied colour on top, alpha as grey below
                        (the hub page recombines them in WebGL)
   img/hub/NAME.webp    the loop's first frame, transparent (shown until the
@@ -16,14 +18,21 @@ from PIL import Image
 
 video, start, end, name = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 H = int(sys.argv[5]) if len(sys.argv) > 5 else 560
+fade = int(sys.argv[6]) if len(sys.argv) > 6 else 0
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 tmp = tempfile.mkdtemp()
 subprocess.run(["ffmpeg", "-v", "error", "-i", video, f"{tmp}/%04d.png"], check=True)
-names = sorted(f for f in os.listdir(tmp) if f.endswith(".png"))[start:end]
+every = sorted(f for f in os.listdir(tmp) if f.endswith(".png"))
+names = every[start:end]
+load = lambda f: np.asarray(Image.open(f"{tmp}/{f}").convert("RGB")).astype(np.float32)
 
 frames = []
-for f in names:
-    x = np.asarray(Image.open(f"{tmp}/{f}").convert("RGB")).astype(np.float32)
+for i, f in enumerate(names):
+    x = load(f)
+    k = i - (len(names) - fade)
+    if k >= 0:  # cross-fade towards the frames that lead into START
+        t = (k + 1) / (fade + 1)
+        x = x * (1 - t) + load(every[start - fade + k]) * t
     r, g, b = x[..., 0], x[..., 1], x[..., 2]
     dom = g - np.maximum(r, b)  # how much greener than the other channels
     alpha = np.clip(1 - (dom - 25) / 55, 0, 1)  # dom < 25 opaque, > 80 clear
