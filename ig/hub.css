@@ -29,11 +29,12 @@
 }
 
 /* ---------- The split ---------- */
+/* Both halves cover the whole split; clip-path shows each one's share. The
+   page script moves the seam by rewriting the clips and the figures'
+   transforms, so dragging never triggers layout. These are the resting
+   values, also what shows without JS. */
 .hub__split {
-  --split: 50;
   position: relative;
-  display: grid;
-  grid-template-columns: calc(var(--split) * 1%) minmax(0, 1fr);
   flex: 1;
   min-height: 20rem;
   margin-top: 1.25rem;
@@ -46,21 +47,11 @@
   container-type: inline-size;
   user-select: none;
   -webkit-user-select: none;
-  transition: grid-template-columns 0.45s var(--ease);
-}
-.hub__split.is-dragging {
-  transition: none;
-}
-/* The hint nudge: a quick lean and spring back (see the page script). */
-.hub__split.is-nudging {
-  transition-duration: 0.26s;
-}
-.hub__split.is-nudging .hub__knob {
-  transition-duration: 0.26s;
 }
 
 .hub__half {
-  position: relative;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -70,20 +61,27 @@
   -webkit-tap-highlight-color: transparent;
 }
 .hub__half--actor {
+  clip-path: inset(0 50% 0 0);
   align-items: flex-start;
   background: radial-gradient(120% 70% at 30% 100%, rgb(147 197 253 / 0.35), transparent 60%),
     linear-gradient(160deg, var(--hub-actor), var(--hub-actor-deep));
 }
 .hub__half--eng {
+  clip-path: inset(0 0 0 50%);
   align-items: flex-end;
   text-align: right;
   background: radial-gradient(120% 70% at 70% 100%, rgb(94 234 212 / 0.3), transparent 60%),
     linear-gradient(200deg, var(--hub-eng), var(--hub-eng-deep));
 }
+/* The halves are clipped and the label sits on the top edge, so a ring
+   would be cut: keyboard focus underlines the title instead. */
 .hub__half:focus-visible {
-  outline: 3px solid var(--hub-on);
-  outline-offset: -6px;
-  border-radius: calc(var(--radius) + 4px);
+  outline: none;
+}
+.hub__half:focus-visible .hub__title {
+  text-decoration: underline;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.14em;
 }
 
 .hub__label {
@@ -91,7 +89,6 @@
   gap: 0.2rem;
   padding: 1.1rem 1.1rem 0;
   width: calc(50cqw - 2.2rem);
-  transition: opacity 0.25s;
 }
 .hub__title {
   font-family: var(--font-display);
@@ -111,12 +108,14 @@
 .hub__figure {
   position: absolute;
   bottom: 0;
-  left: 50%;
+  left: 25%;
   height: min(76%, 30rem);
-  transform: translateX(calc(-50% + var(--dx, 0%))) scale(var(--grow, 1));
+  transform: translateX(calc(-50% + var(--dx, 0%)));
   transform-origin: 50% 100%;
-  transition: transform 0.45s var(--ease);
   pointer-events: none;
+}
+.hub__half--eng .hub__figure {
+  left: 75%;
 }
 .hub__figure img,
 .hub__figure canvas {
@@ -146,7 +145,7 @@
 .hub__knob {
   position: absolute;
   top: 50%;
-  left: calc(var(--split) * 1%);
+  left: 50%;
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -156,11 +155,7 @@
   color: var(--hub-actor-deep);
   box-shadow: 0 6px 20px -6px rgb(0 0 0 / 0.5);
   transform: translate(-50%, -50%);
-  transition: left 0.45s var(--ease), opacity 0.2s;
   pointer-events: none;
-}
-.hub__split.is-dragging .hub__knob {
-  transition: opacity 0.2s;
 }
 .hub__knob svg {
   width: 1.3rem;
@@ -170,33 +165,6 @@
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-/* Leaving: the chosen half fills the screen, the other side's label and the
-   knob fade out, the chosen figure steps forward. */
-.hub__split.is-leaving .hub__knob {
-  opacity: 0;
-}
-.hub__split.is-actor .hub__half--eng .hub__label,
-.hub__split.is-eng .hub__half--actor .hub__label {
-  opacity: 0;
-}
-.hub__split.is-actor .hub__half--actor,
-.hub__split.is-eng .hub__half--eng {
-  --grow: 1.08;
-}
-
-/* Mouse and trackpad: the half under the pointer leans in. */
-@media (hover: hover) {
-  .hub__split:not(.is-dragging):not(.is-leaving):has(.hub__half--actor:hover) {
-    --split: 56;
-  }
-  .hub__split:not(.is-dragging):not(.is-leaving):has(.hub__half--eng:hover) {
-    --split: 44;
-  }
-  .hub__half:hover {
-    --grow: 1.04;
-  }
 }
 
 @media (min-width: 48rem) {
@@ -214,14 +182,5 @@
   }
   .hub__sub {
     font-size: 1rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hub__split,
-  .hub__figure,
-  .hub__knob,
-  .hub__label {
-    transition: none;
   }
 }

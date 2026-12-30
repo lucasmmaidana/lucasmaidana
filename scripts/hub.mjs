@@ -133,65 +133,164 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       </nav>
     </main>
     <script>
-      // Swipe right grows the actor half, swipe left the engineer half; past a
-      // third of the way it fills the screen and opens that page. A tap does the
-      // same. Without JS both halves are plain links.
+      // The split is one number, s: the share of the width the actor half
+      // takes (50 at rest, 100 = actor fills it, 0 = engineer fills it).
+      // While a finger is down s follows it 1:1; on release a spring seeded
+      // with the finger's speed finishes the move, and that spring can be
+      // caught again at any moment. Without JS both halves are plain links.
       const split = document.querySelector(".hub__split")
       const still = matchMedia("(prefers-reduced-motion: reduce)")
-      const set = (n) => split.style.setProperty("--split", n)
+      const halves = { actor: split.querySelector(".hub__half--actor"), eng: split.querySelector(".hub__half--eng") }
+      const parts = (h) => ({ fig: h.querySelector(".hub__figure"), label: h.querySelector(".hub__label") })
+      const A = parts(halves.actor)
+      const E = parts(halves.eng)
+      const knob = split.querySelector(".hub__knob")
+      const clamp = (n, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n))
+      let s = 50
+      // Everything is written straight onto the elements that move (no CSS
+      // variable on the parent, no layout): clip-path for the halves,
+      // transform for the figures and the knob, opacity for the labels.
+      const render = (n) => {
+        s = n
+        const W = split.clientWidth
+        const shift = ((n - 50) / 100) * (W / 2)
+        const toActor = clamp((n - 50) / 50)
+        const toEng = clamp((50 - n) / 50)
+        halves.actor.style.clipPath = "inset(0 " + (100 - n) + "% 0 0)"
+        halves.eng.style.clipPath = "inset(0 0 0 " + n + "%)"
+        ;[[A, toActor], [E, toEng]].forEach(([h, grow]) => {
+          h.fig.style.transform = "translateX(calc(-50% + var(--dx, 0%) + " + shift.toFixed(1) + "px)) scale(" + (1 + grow * 0.08).toFixed(3) + ")"
+        })
+        // The side that is losing fades its words, so the winner reads first.
+        A.label.style.opacity = (1 - clamp(toEng / 0.6)).toFixed(3)
+        E.label.style.opacity = (1 - clamp(toActor / 0.6)).toFixed(3)
+        knob.style.transform = "translate(calc(-50% + " + ((n - 50) / 100) * W + "px), -50%)"
+        knob.style.opacity = (1 - clamp((Math.abs(n - 50) - 25) / 15)).toFixed(3)
+      }
+
+      // A damped spring (Apple's damping ratio + response). It always starts
+      // from where s is now, with the speed it is moving at now.
+      let spring = null
+      const springTo = (target, { v = 0, damping = 1, response = 0.35, done } = {}) => {
+        const k = (2 * Math.PI / response) ** 2
+        const c = (4 * Math.PI * damping) / response
+        let last = performance.now()
+        const id = {}
+        spring = id
+        const step = (now) => {
+          if (spring !== id) return
+          let dt = Math.min(0.064, (now - last) / 1000)
+          last = now
+          for (; dt > 0; dt -= 0.004) {
+            const h = Math.min(0.004, dt)
+            v += (-k * (s - target) - c * v) * h
+            s += v * h
+          }
+          if (Math.abs(s - target) < 0.05 && Math.abs(v) < 0.5) {
+            render(target)
+            spring = null
+            return done && done()
+          }
+          render(s)
+          if (done && Math.abs(s - target) < 1.5) {
+            spring = null
+            return done()
+          }
+          requestAnimationFrame(step)
+        }
+        requestAnimationFrame(step)
+      }
+      const stop = () => (spring = null)
+
       let leaving = false
-      const go = (side) => {
+      const go = (side, v = 0) => {
         if (leaving) return
         leaving = true
-        const link = split.querySelector('[data-side="' + side + '"]')
+        touched = true
+        const link = halves[side]
         if (window.gtag) gtag("event", "hub_choose", { side })
         if (still.matches) return (location.href = link.href)
-        split.classList.remove("is-dragging")
-        split.classList.add("is-leaving", "is-" + side)
-        set(side === "actor" ? 100 : 0)
-        setTimeout(() => (location.href = link.href), 480)
+        // The chosen half fills the split, leaving at the finger's speed.
+        springTo(side === "actor" ? 100 : 0, { v, damping: 1, response: 0.4, done: () => (location.href = link.href) })
       }
+      const rest = (v = 0, bounce) => {
+        if (still.matches) return render(50)
+        // A small bounce only when a drag threw it back; none otherwise.
+        springTo(50, bounce ? { v, damping: 0.8, response: 0.3 } : { v, damping: 1, response: 0.3 })
+      }
+
+      // Rubber band: past 10% from either edge the seam follows less and less.
+      const band = (n) => {
+        const lo = 10
+        const hi = 90
+        const rb = (o) => (o * 10 * 0.55) / (10 + 0.55 * o)
+        return n > hi ? hi + rb(n - hi) : n < lo ? lo - rb(lo - n) : n
+      }
+
       let start = null
       let dragged = false
+      let lastMove = { x: 0, t: 0, v: 0 }
       split.addEventListener("pointerdown", (e) => {
         touched = true
         if (leaving || (e.pointerType === "mouse" && e.button !== 0)) return
-        start = { x: e.clientX, y: e.clientY, id: e.pointerId }
+        stop() // catch it mid-flight: from here on, s is the finger's
+        start = { x: e.clientX, y: e.clientY, id: e.pointerId, s }
         dragged = false
+        lastMove = { x: e.clientX, t: performance.now(), v: 0 }
       })
       split.addEventListener("pointermove", (e) => {
         if (!start || e.pointerId !== start.id) return
-        const dx = e.clientX - start.x
         if (!dragged) {
-          if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - start.y)) return
+          const dx = e.clientX - start.x
+          if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - start.y)) return
           dragged = true
-          split.setPointerCapture(e.pointerId)
-          split.classList.add("is-dragging")
+          start.x = e.clientX // track from here, so the seam doesn't jump 10px
+          try {
+            split.setPointerCapture(e.pointerId)
+          } catch {}
         }
-        set(Math.min(92, Math.max(8, 50 + (dx / split.clientWidth) * 100)))
+        const now = performance.now()
+        if (e.clientX !== lastMove.x) lastMove = { x: e.clientX, t: now, v: ((e.clientX - lastMove.x) / Math.max(now - lastMove.t, 8)) * 1000 }
+        render(band(start.s + ((e.clientX - start.x) / split.clientWidth) * 100))
       })
       const release = (e) => {
         if (!start || e.pointerId !== start.id) return
         start = null
         if (!dragged) return
-        split.classList.remove("is-dragging")
-        const n = parseFloat(split.style.getPropertyValue("--split")) || 50
-        if (n >= 62) go("actor")
-        else if (n <= 38) go("eng")
-        else split.style.removeProperty("--split")
+        // The browser took over (usually to scroll): back to rest, no verdict.
+        if (e.type === "pointercancel") return rest()
+        // Speed of the last move, or zero if the finger rested before lifting.
+        const px = performance.now() - lastMove.t > 50 ? 0 : lastMove.v
+        const v = (px / split.clientWidth) * 100
+        const off = s - 50
+        const flickedBack = Math.abs(px) > 200 && Math.sign(px) !== Math.sign(off)
+        const flicked = Math.abs(px) > 500 && Math.sign(px) === Math.sign(off)
+        if (!flickedBack && (off >= 12 || (flicked && off > 0))) go("actor", v)
+        else if (!flickedBack && (off <= -12 || (flicked && off < 0))) go("eng", v)
+        else rest(v, true)
       }
       split.addEventListener("pointerup", release)
       split.addEventListener("pointercancel", release)
-      split.querySelectorAll(".hub__half").forEach((link) => {
+      Object.entries(halves).forEach(([side, link]) => {
         link.addEventListener("click", (e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return
           e.preventDefault()
-          if (!dragged) go(link.dataset.side)
+          if (!dragged) go(side)
           dragged = false
         })
         // Keep the browser's own link drag from stealing the swipe.
         link.addEventListener("dragstart", (e) => e.preventDefault())
+        // Mouse and trackpad: the half under the pointer leans in a little.
+        link.addEventListener("pointerenter", (e) => {
+          if (e.pointerType === "mouse" && !start && !leaving && !still.matches) springTo(side === "actor" ? 55 : 45, { response: 0.4 })
+        })
       })
+      split.addEventListener("pointerleave", (e) => {
+        if (e.pointerType === "mouse" && !start && !leaving) rest()
+      })
+      addEventListener("resize", () => render(s))
+      render(50)
+
       // Animated figures: the MP4 carries colour on top and alpha below; WebGL
       // puts them back together on a transparent canvas. Until the first frame
       // is drawn (or without WebGL, or with reduced motion) the still shows.
@@ -246,9 +345,10 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       }
       if (!still.matches) split.querySelectorAll("canvas[data-clip]").forEach(playClip)
 
-      // Every few seconds the seam leans to one side and springs back, to say
-      // "this slides". It alternates sides and stops for good once the visitor
-      // touches, drags or points at the split. Not with reduced motion.
+      // Every few seconds the seam gets a little push to one side and springs
+      // back, to say "this slides". It alternates sides and stops for good once
+      // the visitor touches, points at or focuses the split. Not with reduced
+      // motion, off screen or in a background tab.
       let touched = false
       let onScreen = false
       new IntersectionObserver(([e]) => (onScreen = e.isIntersecting), { threshold: 0.5 }).observe(split)
@@ -256,14 +356,8 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       split.addEventListener("focusin", () => (touched = true))
       let side = 1
       const nudge = () => {
-        if (touched || leaving || still.matches || !onScreen || document.hidden) return
-        split.classList.add("is-nudging")
-        const steps = [50 + 7 * side, 50 - 2 * side, 50]
-        steps.forEach((n, i) => setTimeout(() => !touched && !leaving && set(n), i * 260))
-        setTimeout(() => {
-          split.classList.remove("is-nudging")
-          if (!touched && !leaving) split.style.removeProperty("--split")
-        }, steps.length * 260)
+        if (touched || leaving || spring || still.matches || !onScreen || document.hidden) return
+        springTo(50, { v: 140 * side, damping: 0.45, response: 0.55 })
         side = -side
       }
       setTimeout(() => {
@@ -275,8 +369,8 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       addEventListener("pageshow", (e) => {
         if (!e.persisted) return
         leaving = false
-        split.classList.remove("is-leaving", "is-actor", "is-eng")
-        split.style.removeProperty("--split")
+        stop()
+        render(50)
       })
     </script>
   </body>
