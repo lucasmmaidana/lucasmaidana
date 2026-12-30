@@ -21,7 +21,7 @@
 .bit__wrap {
   width: min(100% - 2.5rem, 40rem);
   margin-inline: auto;
-  padding-block: 1.5rem 4rem;
+  padding-block: 1.5rem 1rem;
 }
 
 .bit__nav {
@@ -225,6 +225,68 @@
   }
   .bit__info h3 {
     font-size: 1.15rem;
+  }
+}
+
+/* ---------- Footer: the run ends in the stalls, applauding ----------
+   The picture's dark top melts into the page; on wide screens its sides do
+   too, so it never shows a hard edge. */
+.bit__foot {
+  position: relative;
+  padding-bottom: 2rem;
+  text-align: center;
+  overflow-x: clip;
+}
+.bit__foot img {
+  display: block;
+  width: 100%;
+  max-width: 64rem;
+  height: auto;
+  margin-inline: auto;
+  -webkit-mask: linear-gradient(transparent, #000 22%), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(transparent, #000 22%), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  mask-composite: intersect;
+}
+.bit__top {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgb(10 7 7 / 0.7);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bit__top:hover {
+  border-color: var(--gold-dim);
+}
+.bit__top:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+/* With room to spare, the link sits on the stalls, below the seat backs. */
+@media (min-width: 48rem) {
+  .bit__foot {
+    padding-bottom: 0;
+  }
+  .bit__top {
+    position: absolute;
+    bottom: 1.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+@media (min-width: 64rem) {
+  .bit__foot img {
+    -webkit-mask: linear-gradient(transparent, #000 22%), linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+    -webkit-mask-composite: source-in;
+    mask: linear-gradient(transparent, #000 22%), linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+    mask-composite: intersect;
   }
 }
 

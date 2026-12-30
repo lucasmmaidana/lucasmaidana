@@ -47,6 +47,8 @@ const t = {
     description: "Las obras de teatro que Lucas Maidana fue a ver, con su puntaje.",
     back: "Lucas Maidana",
     heading: "Bitácora de teatro",
+    platea: "Lucas de espaldas, sentado en una butaca roja, aplaudiendo hacia el escenario con el telón abierto",
+    top: "Volver arriba",
     lead: "Las obras que fui a ver, de la más reciente a la más vieja.",
     count: (n) => `${n} ${n === 1 ? "función" : "funciones"}`,
     month: (d) => {
@@ -69,6 +71,8 @@ const t = {
     description: "The plays Lucas Maidana has been to see, with his rating.",
     back: "Lucas Maidana",
     heading: "Theatre log",
+    platea: "Lucas from behind, sitting in a red seat, applauding towards the stage with the curtain open",
+    top: "Back to top",
     lead: "The plays I went to see, newest first.",
     count: (n) => `${n} ${n === 1 ? "show" : "shows"}`,
     month: (d) => {
@@ -181,6 +185,19 @@ ${sorted
         <form method="dialog"><button class="bit__close" type="submit">${c.close}</button></form>
       </dialog>
     </main>
+    <footer class="bit__foot">
+      <img
+        src="/img/bitacora/platea-1600.webp"
+        srcset="/img/bitacora/platea-800.webp 800w, /img/bitacora/platea-1600.webp 1600w"
+        sizes="(min-width: 64rem) 64rem, 100vw"
+        width="1600"
+        height="900"
+        alt="${c.platea}"
+        loading="lazy"
+        decoding="async"
+      />
+      <a class="bit__top" href="#">${c.top}</a>
+    </footer>
     <script>
       // Posters open whole in a lightbox; the list shows a crop on the title.
       const box = document.getElementById("poster")
