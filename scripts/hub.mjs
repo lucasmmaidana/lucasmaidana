@@ -129,7 +129,7 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       <nav class="hub__split" aria-label="${c.choose}">
         ${half("actor", c)}
         ${half("eng", c)}
-        <span class="hub__knob" aria-hidden="true"></span>
+        <span class="hub__knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></span>
       </nav>
     </main>
     <script>
@@ -164,7 +164,7 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         // The side that is losing fades its words, so the winner reads first.
         A.label.style.opacity = (1 - clamp(toEng / 0.6)).toFixed(3)
         E.label.style.opacity = (1 - clamp(toActor / 0.6)).toFixed(3)
-        knob.style.transform = "translateX(calc(-50% + " + ((n - 50) / 100) * W + "px))"
+        knob.style.transform = "translate(calc(-50% + " + ((n - 50) / 100) * W + "px), -50%)"
         knob.style.opacity = (1 - clamp((Math.abs(n - 50) - 25) / 15)).toFixed(3)
       }
 
