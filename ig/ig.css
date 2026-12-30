@@ -198,7 +198,7 @@
   align-items: center;
   gap: 0.75rem;
   margin-top: 0.75rem;
-  padding: 0 1.4rem 0 0;
+  padding: 0 1.4rem 0 0.5rem;
   overflow: hidden;
   border: 1px solid rgb(233 194 122 / 0.3);
   border-radius: var(--radius);
@@ -208,23 +208,13 @@
   transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
 }
 /* Memoji at the start of the portfolio and theatre log links, standing on
-   the button's bottom edge. The theatre one keeps its velvet backdrop and
-   fades into the card at the top and right. */
+   the button's bottom edge with room above the head. */
 .ig__face {
   flex: none;
   align-self: flex-end;
   width: auto;
-  height: 5.5rem;
-}
-.ig__primary .ig__face {
   height: 4.5rem;
   margin-inline: 0.25rem;
-}
-.ig__log .ig__face {
-  -webkit-mask: linear-gradient(to right, #000 60%, transparent), linear-gradient(transparent, #000 30%);
-  -webkit-mask-composite: source-in;
-  mask: linear-gradient(to right, #000 60%, transparent), linear-gradient(transparent, #000 30%);
-  mask-composite: intersect;
 }
 .ig__link-text {
   display: grid;

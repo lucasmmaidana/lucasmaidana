@@ -187,7 +187,7 @@ const page = (c) => `<!DOCTYPE html>
             <p>Fundación Skené, ${c.since}</p>
           </div>
           <a class="ig__log" href="${c.log.href}">
-            <img class="ig__face" src="/img/teatro/memoji-ticket.webp" alt="" width="360" height="360" loading="lazy" />
+            <img class="ig__face" src="/img/teatro/memoji-ticket.webp" alt="" width="315" height="360" loading="lazy" />
             <span class="ig__link-text">
               <span class="ig__log-title">${c.log.label}</span>
               <span class="ig__log-sub">${c.log.sub}</span>
