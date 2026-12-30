@@ -170,7 +170,7 @@ const page = (c) => `<!DOCTYPE html>
         </header>
 
         <a class="ig__primary" href="https://www.lucasmaidana.me/" target="_blank" rel="noopener">
-          <img class="ig__face" src="/img/teatro/memoji-laptop.webp" alt="" width="363" height="400" />
+          <img class="ig__face" src="/img/teatro/memoji-laptop.webp" alt="" width="376" height="400" />
           <span class="ig__link-text">
             <span class="ig__link-label">${c.portfolio.label}</span>
             <span class="ig__link-sub">${c.portfolio.sub}</span>
