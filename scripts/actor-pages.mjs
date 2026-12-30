@@ -1,7 +1,8 @@
 /**
- * Builds the Instagram bio page served at ig.lucasmaidana.me:
- *   ig/index.html (Spanish, the default) and ig/en.html (English).
- * Edit the data below and run:  node scripts/ig-pages.mjs
+ * Builds the actor page served at www.lucasmaidana.me/actor:
+ *   actor/index.html (Spanish, the default) and actor/en/index.html (English).
+ * Edit the data below and run:  node scripts/actor-pages.mjs
+ * (ig.lucasmaidana.me is now the split hub, built by scripts/hub.mjs.)
  */
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs"
 import { createHash } from "node:crypto"
@@ -18,7 +19,7 @@ const IMG = (path) => path + "?v=" + v(path)
 // no flag emoji and would show the letters "AR" instead.
 const FLAG_AR = `<svg class="ig__flag" viewBox="0 0 36 26" aria-hidden="true" focusable="false"><clipPath id="flag-ar"><rect width="36" height="26" rx="4"/></clipPath><g clip-path="url(#flag-ar)"><rect width="36" height="26" fill="#74acdf"/><rect y="8.67" width="36" height="8.67" fill="#fff"/><circle cx="18" cy="13" r="2.6" fill="#f6b40e" stroke="#85340a" stroke-width=".5"/></g></svg>`
 
-const SITE = "https://ig.lucasmaidana.me"
+const SITE = "https://www.lucasmaidana.me"
 
 const SOCIAL = [
   { href: "https://www.instagram.com/lucasmmaidana/", label: "Instagram", icon: "instagram" },
@@ -82,8 +83,8 @@ function carousel(p, i, c) {
 const t = {
   es: {
     lang: "es",
-    other: { lang: "en", href: "/en", label: "EN", name: "English" },
-    path: "/",
+    other: { lang: "en", href: "/actor/en", label: "EN", name: "English" },
+    path: "/actor",
     title: "Lucas Maidana, actor e ingeniero en sistemas de información",
     description: "Experiencia en teatro, formación actoral y links de Lucas Maidana, actor e ingeniero en sistemas de información en Corrientes, Argentina.",
     lead: `${FLAG_AR} Argentina`,
@@ -98,14 +99,14 @@ const t = {
     trainingTitle: "Formación actoral",
     training: "Taller de formación actoral integral para adultos",
     since: "2024 – presente",
-    log: { href: "/bitacora", label: "Bitácora de teatro", sub: "Las obras que fui a ver" },
+    log: { href: "/actor/bitacora", label: "Bitácora de teatro", sub: "Las obras que fui a ver" },
     photo: (p) => (p.ensemble ? `Lucas en ${p.title}` : `Lucas en ${p.title}, como ${p.role.es}`),
     footer: "Ver mi portfolio de ingeniero",
   },
   en: {
     lang: "en",
-    other: { lang: "es", href: "/", label: "ES", name: "Español" },
-    path: "/en",
+    other: { lang: "es", href: "/actor", label: "ES", name: "Español" },
+    path: "/actor/en",
     title: "Lucas Maidana, actor and information systems engineer",
     description: "Theatre experience, acting training and links of Lucas Maidana, actor and information systems engineer in Corrientes, Argentina.",
     lead: `${FLAG_AR} Argentina`,
@@ -120,26 +121,26 @@ const t = {
     trainingTitle: "Acting training",
     training: "Comprehensive acting workshop for adults",
     since: "2024 – present",
-    log: { href: "/en/bitacora", label: "Theatre log", sub: "The plays I went to see" },
+    log: { href: "/actor/en/bitacora", label: "Theatre log", sub: "The plays I went to see" },
     photo: (p) => (p.ensemble ? `Lucas in ${p.title}` : `Lucas in ${p.title}, as ${p.role.en}`),
     footer: "See my engineering portfolio",
   },
 }
 
 const page = (c) => `<!DOCTYPE html>
-<html lang="${c.lang}">
+<html lang="${c.lang}" class="actor">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${c.title}</title>
     <meta name="description" content="${c.description}" />
     <link rel="canonical" href="${SITE}${c.path}" />
-    <link rel="alternate" hreflang="es" href="${SITE}/" />
-    <link rel="alternate" hreflang="en" href="${SITE}/en" />
-    <link rel="alternate" hreflang="x-default" href="${SITE}/" />
+    <link rel="alternate" hreflang="es" href="${SITE}/actor" />
+    <link rel="alternate" hreflang="en" href="${SITE}/actor/en" />
+    <link rel="alternate" hreflang="x-default" href="${SITE}/actor" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#0b1514" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f6f7f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a1220" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)" />
     <meta property="og:type" content="profile" />
     <meta property="og:title" content="${c.title}" />
     <meta property="og:description" content="${c.description}" />
@@ -176,7 +177,7 @@ const page = (c) => `<!DOCTYPE html>
           <p class="ig__lead">${c.lead}</p>
         </header>
 
-        <a class="ig__primary" href="https://www.lucasmaidana.me/" target="_blank" rel="noopener">
+        <a class="ig__primary" href="/">
           <img class="ig__face" src="${IMG("/img/teatro/memoji-laptop.webp")}" alt="" width="376" height="400" />
           <span class="ig__link-text">
             <span class="ig__link-label">${c.portfolio.label}</span>
@@ -242,7 +243,7 @@ ${plays
       </dialog>
 
       <footer class="ig__foot">
-        <a class="btn btn--ghost" href="https://www.lucasmaidana.me/" target="_blank" rel="noopener">${c.footer}</a>
+        <a class="btn btn--ghost" href="/">${c.footer}</a>
       </footer>
     </main>
     <script>
@@ -394,7 +395,7 @@ ${plays
 </html>
 `
 
-mkdirSync(new URL("../ig/", import.meta.url), { recursive: true })
-writeFileSync(new URL("../ig/index.html", import.meta.url), page(t.es))
-writeFileSync(new URL("../ig/en.html", import.meta.url), page(t.en))
-console.log("Wrote ig/index.html and ig/en.html")
+mkdirSync(new URL("../actor/en/", import.meta.url), { recursive: true })
+writeFileSync(new URL("../actor/index.html", import.meta.url), page(t.es))
+writeFileSync(new URL("../actor/en/index.html", import.meta.url), page(t.en))
+console.log("Wrote actor/index.html and actor/en/index.html")

@@ -1,4 +1,38 @@
-/* ig.lucasmaidana.me: Instagram bio page. Builds on /styles.css tokens. */
+/* Actor page (www.lucasmaidana.me/actor). Builds on /styles.css tokens.
+   The hub at ig.lucasmaidana.me reuses its header styles. */
+
+/* The actor page is blue: the engineering portfolio keeps the teal. */
+:root.actor {
+  --bg: #0a1220;
+  --bg-elev: #0f1a2e;
+  --surface: #13213a;
+  --border: rgb(191 219 254 / 0.1);
+  --border-strong: rgb(191 219 254 / 0.2);
+  --text: #e8eef8;
+  --text-muted: #98a8c2;
+  --accent: #8ab8ff;
+  --accent-strong: #5f9bff;
+  --accent-ink: #061a3a;
+  --glow-1: rgb(59 130 246 / 0.22);
+  --glow-2: rgb(147 197 253 / 0.1);
+}
+@media (prefers-color-scheme: light) {
+  :root.actor:not([data-theme="dark"]) {
+    --bg: #f5f7fb;
+    --bg-elev: #ffffff;
+    --surface: #ffffff;
+    --border: rgb(30 58 138 / 0.12);
+    --border-strong: rgb(30 58 138 / 0.24);
+    --text: #0c1a33;
+    --text-muted: #4a5a75;
+    --accent: #1d4ed8;
+    --accent-strong: #1e40af;
+    --accent-ink: #eff6ff;
+    --glow-1: rgb(59 130 246 / 0.2);
+    --glow-2: rgb(147 197 253 / 0.25);
+    --shadow: 0 20px 40px -24px rgb(30 58 138 / 0.35);
+  }
+}
 
 .ig__wrap {
   display: flex;

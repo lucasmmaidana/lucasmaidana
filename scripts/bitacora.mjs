@@ -1,15 +1,15 @@
 /**
- * Builds the theatre log served at ig.lucasmaidana.me/bitacora:
- *   ig/bitacora.html (Spanish) and ig/bitacora-en.html (English, /en/bitacora).
+ * Builds the theatre log served at www.lucasmaidana.me/actor/bitacora:
+ *   actor/bitacora/index.html (Spanish) and actor/en/bitacora/index.html (English).
  * Add a show to `log` below and run:  node scripts/bitacora.mjs
  *
  * Posters live in img/bitacora/: <slug>.webp is the whole poster (opened in the
  * lightbox, never cropped) and <slug>-thumb.webp a 600x400 crop on the title.
  */
-import { writeFileSync, readFileSync } from "node:fs"
+import { writeFileSync, readFileSync, mkdirSync } from "node:fs"
 import { createHash } from "node:crypto"
 
-const SITE = "https://ig.lucasmaidana.me"
+const SITE = "https://www.lucasmaidana.me"
 const v = (path) => createHash("sha1").update(readFileSync(new URL(".." + path, import.meta.url))).digest("hex").slice(0, 8)
 const CSS = { site: "/styles.css?v=" + v("/styles.css"), log: "/ig/bitacora.css?v=" + v("/ig/bitacora.css") }
 
@@ -40,9 +40,9 @@ const MONTHS = {
 const t = {
   es: {
     lang: "es",
-    path: "/bitacora",
-    home: "/",
-    other: { lang: "en", href: "/en/bitacora", label: "EN", name: "English" },
+    path: "/actor/bitacora",
+    home: "/actor",
+    other: { lang: "en", href: "/actor/en/bitacora", label: "EN", name: "English" },
     title: "Bitácora de teatro, Lucas Maidana",
     description: "Las obras de teatro que Lucas Maidana fue a ver, con su puntaje.",
     back: "Lucas Maidana",
@@ -64,9 +64,9 @@ const t = {
   },
   en: {
     lang: "en",
-    path: "/en/bitacora",
-    home: "/en",
-    other: { lang: "es", href: "/bitacora", label: "ES", name: "Español" },
+    path: "/actor/en/bitacora",
+    home: "/actor/en",
+    other: { lang: "es", href: "/actor/bitacora", label: "ES", name: "Español" },
     title: "Theatre log, Lucas Maidana",
     description: "The plays Lucas Maidana has been to see, with his rating.",
     back: "Lucas Maidana",
@@ -120,9 +120,9 @@ const page = (c) => {
     <title>${c.title}</title>
     <meta name="description" content="${c.description}" />
     <link rel="canonical" href="${SITE}${c.path}" />
-    <link rel="alternate" hreflang="es" href="${SITE}/bitacora" />
-    <link rel="alternate" hreflang="en" href="${SITE}/en/bitacora" />
-    <link rel="alternate" hreflang="x-default" href="${SITE}/bitacora" />
+    <link rel="alternate" hreflang="es" href="${SITE}/actor/bitacora" />
+    <link rel="alternate" hreflang="en" href="${SITE}/actor/en/bitacora" />
+    <link rel="alternate" hreflang="x-default" href="${SITE}/actor/bitacora" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0a0707" />
     <meta property="og:type" content="website" />
@@ -238,6 +238,8 @@ ${sorted
 `
 }
 
-writeFileSync(new URL("../ig/bitacora.html", import.meta.url), page(t.es))
-writeFileSync(new URL("../ig/bitacora-en.html", import.meta.url), page(t.en))
-console.log("Wrote ig/bitacora.html and ig/bitacora-en.html")
+mkdirSync(new URL("../actor/en/bitacora/", import.meta.url), { recursive: true })
+mkdirSync(new URL("../actor/bitacora/", import.meta.url), { recursive: true })
+writeFileSync(new URL("../actor/bitacora/index.html", import.meta.url), page(t.es))
+writeFileSync(new URL("../actor/en/bitacora/index.html", import.meta.url), page(t.en))
+console.log("Wrote actor/bitacora/index.html and actor/en/bitacora/index.html")
