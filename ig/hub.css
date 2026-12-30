@@ -177,13 +177,6 @@
   --grow: 1.08;
 }
 
-.hub__hint {
-  margin: 0.85rem 0 0;
-  font-size: 0.875rem;
-  text-align: center;
-  color: var(--text-muted);
-}
-
 /* Mouse and trackpad: the half under the pointer leans in. */
 @media (hover: hover) {
   .hub__split:not(.is-dragging):not(.is-leaving):has(.hub__half--actor:hover) {
