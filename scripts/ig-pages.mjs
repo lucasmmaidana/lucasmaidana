@@ -170,7 +170,7 @@ const page = (c) => `<!DOCTYPE html>
         </header>
 
         <a class="ig__primary" href="https://www.lucasmaidana.me/" target="_blank" rel="noopener">
-          <img class="ig__face" src="/img/teatro/memoji-laptop.webp" alt="" width="240" height="240" />
+          <img class="ig__face" src="/img/teatro/memoji-laptop.webp" alt="" width="374" height="360" />
           <span class="ig__link-text">
             <span class="ig__link-label">${c.portfolio.label}</span>
             <span class="ig__link-sub">${c.portfolio.sub}</span>
@@ -187,7 +187,7 @@ const page = (c) => `<!DOCTYPE html>
             <p>Fundación Skené, ${c.since}</p>
           </div>
           <a class="ig__log" href="${c.log.href}">
-            <img class="ig__face" src="/img/teatro/memoji-ticket.webp" alt="" width="240" height="240" loading="lazy" />
+            <img class="ig__face" src="/img/teatro/memoji-ticket.webp" alt="" width="360" height="360" loading="lazy" />
             <span class="ig__link-text">
               <span class="ig__log-title">${c.log.label}</span>
               <span class="ig__log-sub">${c.log.sub}</span>
