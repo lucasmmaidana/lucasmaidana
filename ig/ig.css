@@ -15,6 +15,10 @@
   --accent-ink: #061a3a;
   --glow-1: rgb(59 130 246 / 0.22);
   --glow-2: rgb(147 197 253 / 0.1);
+  /* The engineering portfolio's teal, for the button that leads there. */
+  --eng: #5eead4;
+  --eng-strong: #2dd4bf;
+  --eng-ink: #042f2b;
 }
 @media (prefers-color-scheme: light) {
   :root.actor:not([data-theme="dark"]) {
@@ -31,6 +35,9 @@
     --glow-1: rgb(59 130 246 / 0.2);
     --glow-2: rgb(147 197 253 / 0.25);
     --shadow: 0 20px 40px -24px rgb(30 58 138 / 0.35);
+    --eng: #0f766e;
+    --eng-strong: #115e59;
+    --eng-ink: #f0fdfa;
   }
 }
 
@@ -113,6 +120,17 @@
 }
 .ig__primary:active {
   transform: scale(0.98);
+}
+/* On the blue actor page, the way to the engineering portfolio keeps its teal. */
+.actor .ig__primary {
+  background: var(--eng);
+  color: var(--eng-ink);
+}
+.actor .ig__primary:hover {
+  background: var(--eng-strong);
+}
+.actor .ig__primary:focus-visible {
+  outline-color: var(--eng);
 }
 .ig__social {
   display: grid;
