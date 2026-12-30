@@ -146,30 +146,39 @@
   opacity: 0;
 }
 
-/* The knob on the seam says "this moves sideways". */
+/* The grabber on the seam says "this can be dragged", the way a sheet's
+   grabber does on iOS: a hairline down the whole seam with a small pill in
+   the middle. The element is wide so the pill's shadow is not cut. */
 .hub__knob {
+  --hub-grip: rgb(255 255 255 / 0.95);
+  --hub-seam: rgb(255 255 255 / 0.35);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.hub__knob::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  background: var(--hub-seam);
+  transform: translateX(-50%);
+}
+.hub__knob::after {
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  background: var(--hub-on);
-  color: var(--hub-actor-deep);
-  box-shadow: 0 6px 20px -6px rgb(0 0 0 / 0.5);
+  width: 0.375rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  background: var(--hub-grip);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
   transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-.hub__knob svg {
-  width: 1.3rem;
-  height: 1.3rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* Phones: the split runs edge to edge and down to the bottom of the
