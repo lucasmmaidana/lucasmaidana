@@ -116,6 +116,7 @@ const page = (c) => `<!DOCTYPE html>
   </head>
   <body class="ig hub">
     <main class="hub__wrap">
+      <div class="hub__top">
       <header class="ig__head">
         <a class="ig__lang" href="${c.other.href}" hreflang="${c.other.lang}" lang="${c.other.lang}" aria-label="${c.other.name}">${c.other.label}</a>
         <img class="ig__avatar" src="/img/profile.webp" alt="" width="320" height="320" />
@@ -125,6 +126,7 @@ const page = (c) => `<!DOCTYPE html>
       <ul class="ig__social">
 ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopener">${l.icon}${l.label}</a></li>`).join("\n")}
       </ul>
+      </div>
 
       <nav class="hub__split" aria-label="${c.choose}">
         ${half("actor", c)}
@@ -289,6 +291,10 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         if (e.pointerType === "mouse" && !start && !leaving) rest()
       })
       addEventListener("resize", () => render(s))
+      // The labels and the figures start below the name and the links, which
+      // sit over the split; CSS has a fallback for this height without JS.
+      const head = document.querySelector(".hub__top")
+      new ResizeObserver(() => split.style.setProperty("--hub-head", head.offsetHeight + "px")).observe(head)
       render(50)
 
       // Animated figures: the MP4 carries colour on top and alpha below; WebGL
