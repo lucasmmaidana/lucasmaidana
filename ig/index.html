@@ -343,13 +343,15 @@
         const variants = {}
         clips[canvas.dataset.side] = {
           live: () => main.readyState >= 2,
-          // Stops on the frame on screen while a pose shows, and goes on.
           // Smears the figure sideways, 0 (sharp) to 1, as it fades out.
           smear: (v) => (smear = v),
+          // Stops while a pose shows. After it the loop starts over from its
+          // first frame; a variant that was playing goes on.
           freeze: (on) => {
             frozen = on
-            if (on) cur.pause()
-            else if (!(cur === main && held)) cur.play().catch(() => {})
+            if (on) return cur.pause()
+            if (cur === main) main.currentTime = 0
+            if (!(cur === main && held)) cur.play().catch(() => {})
           },
           // Fetch a variant ahead of time, so it starts at once.
           preload: (name) => {
@@ -397,8 +399,8 @@
       // still flashes and the sharp still fades in; the way back runs it
       // backwards, and either can be caught halfway. (CSS and SVG filters
       // don't blur on iPhone, so the smears are drawn, not filtered.) With
-      // reduced motion it cuts. The animation stops meanwhile and goes on
-      // from there. The stills load on the first touch, hover or focus.
+      // reduced motion it cuts. The animation stops meanwhile and starts
+      // over when the figure lets go. The stills load on the first touch, hover or focus.
       const figs = { actor: A.fig, eng: E.fig }
       const crowded = { actor: false, eng: false }
       const progress = { actor: 0, eng: 0 }
