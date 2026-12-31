@@ -380,7 +380,8 @@
       split.addEventListener("focusin", () => (touched = true))
       let side = 1
       const nudge = () => {
-        if (touched || leaving || spring || still.matches || !onScreen || document.hidden) return
+        // Not during a prank either: one thing moving at a time.
+        if (touched || leaving || spring || pranking || still.matches || !onScreen || document.hidden) return
         // A slow lean out and a slow return, no kick and no bounce: the seam
         // eases away from rest and drifts back, carrying its speed through.
         springTo(50 + 5.5 * side, { damping: 1, response: 0.8, done: () => springTo(50, { v: vel, damping: 1, response: 0.9 }) })
@@ -508,7 +509,8 @@
         await one.variant(p.name)
         setTimeout(() => two.variant(p.name), p.then * 1000)
         setTimeout(p.fx, p.at * 1000)
-        setTimeout(() => (pranking = false), 10000)
+        // Both variants last 10 s; the second starts p.then later.
+        setTimeout(() => (pranking = false), (10 + p.then) * 1000)
         return true
       }
       const tryPrank = async () => setTimeout(tryPrank, (await prank()) ? 40000 : 4000)
