@@ -24,8 +24,8 @@ const MAIN = "https://www.lucasmaidana.me"
 // dx: how far to shift the figure sideways, in % of its own width, so the
 // body (not the whole picture, laptop included) sits in the middle.
 const FIGURES = {
-  actor: { still: "/img/hub/actor.webp", w: 382, h: 560, dx: 10.1, clip: "/video/hub-actor.mp4", variant: "/video/hub-actor-prank.mp4" },
-  eng: { still: "/img/hub/eng.webp", w: 304, h: 560, dx: -4.7, clip: "/video/hub-eng.mp4", variant: "/video/hub-eng-prank.mp4" },
+  actor: { still: "/img/hub/actor.webp", w: 382, h: 560, dx: 10.1, clip: "/video/hub-actor.mp4", variants: { prank: "/video/hub-actor-prank.mp4", spot: "/video/hub-actor-spot.mp4" } },
+  eng: { still: "/img/hub/eng.webp", w: 304, h: 560, dx: -4.9, clip: "/video/hub-eng.mp4", variants: { prank: "/video/hub-eng-prank.mp4", spot: "/video/hub-eng-spot.mp4" } },
 }
 
 const FLAG_AR = `<svg class="ig__flag" viewBox="0 0 36 26" aria-hidden="true" focusable="false"><clipPath id="flag-ar"><rect width="36" height="26" rx="4"/></clipPath><g clip-path="url(#flag-ar)"><rect width="36" height="26" fill="#74acdf"/><rect y="8.67" width="36" height="8.67" fill="#fff"/><circle cx="18" cy="13" r="2.6" fill="#f6b40e" stroke="#85340a" stroke-width=".5"/></g></svg>`
@@ -67,7 +67,7 @@ const half = (side, c) => {
           </span>
           <span class="hub__figure" style="aspect-ratio: ${f.w} / ${f.h}${f.dx ? `; --dx: ${f.dx}%` : ""}">
             <img src="${IMG(f.still)}" alt="" width="${f.w}" height="${f.h}" fetchpriority="high" />${
-              f.clip ? `\n            <canvas width="${f.w}" height="${f.h}" data-side="${side}" data-clip="${IMG(f.clip)}"${f.variant ? ` data-variant="${IMG(f.variant)}"` : ""}></canvas>` : ""
+              f.clip ? `\n            <canvas width="${f.w}" height="${f.h}" data-side="${side}" data-clip="${IMG(f.clip)}"${f.variants ? ` data-variants='${JSON.stringify(Object.fromEntries(Object.entries(f.variants).map(([k, p]) => [k, IMG(p)])))}'` : ""}></canvas>` : ""
             }
           </span>
         </a>`
@@ -381,23 +381,25 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
           if (cur !== main || held) return
           e.isIntersecting ? main.play().catch(() => {}) : main.pause()
         }).observe(split)
-        let variant = null
+        const sources = JSON.parse(canvas.dataset.variants || "{}")
+        const variants = {}
         clips[canvas.dataset.side] = {
           live: () => main.readyState >= 2,
-          // Fetch the variant ahead of time, so it starts at once.
-          preload: () => {
-            if (variant) return
-            variant = make()
-            variant.preload = "auto"
-            variant.src = canvas.dataset.variant
+          // Fetch a variant ahead of time, so it starts at once.
+          preload: (name) => {
+            if (variants[name]) return
+            variants[name] = make()
+            variants[name].preload = "auto"
+            variants[name].src = sources[name]
           },
-          ready: () => variant && variant.readyState >= 3,
+          ready: (name) => variants[name] && variants[name].readyState >= 3,
           // Resolves once the loop is back on its first frame, held there.
           wrap: () => new Promise((done) => (onWrap = done)),
           // Plays the variant; resolves when it starts. The loop takes over
           // from its first frame when the variant ends.
-          variant: () =>
+          variant: (name) =>
             new Promise((started) => {
+              const variant = variants[name]
               variant.currentTime = 0
               variant.addEventListener("playing", () => ((cur = variant), started()), { once: true })
               const back = () => {
@@ -497,20 +499,60 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         }
         requestAnimationFrame(frame)
       }
+      // The actor's comeback: he snaps his fingers, the lights go out on the
+      // engineer's side and a spotlight catches him; he waves, embarrassed,
+      // bows, and the lights come back. Drawn over the engineer's half.
+      const spotlight = (dur) => {
+        const host = halves.eng
+        const R = host.getBoundingClientRect()
+        const F = E.fig.getBoundingClientRect()
+        const x = F.left - R.left + F.width * 0.5
+        const y = F.top - R.top + F.height * 0.55
+        const el = document.createElement("span")
+        el.className = "hub__spot"
+        el.setAttribute("aria-hidden", "true")
+        el.style.setProperty("--x", x + "px")
+        el.style.setProperty("--y", y + "px")
+        el.style.setProperty("--rx", F.width * 0.62 + "px")
+        el.style.setProperty("--ry", F.height * 0.62 + "px")
+        // The beam's half-angle: as wide as the pool of light at his feet.
+        const feet = F.bottom - R.top
+        el.style.setProperty("--feet", feet + "px")
+        el.style.setProperty("--a", (Math.atan((F.width * 0.62) / (feet + 40)) * 180) / Math.PI + "deg")
+        host.appendChild(el)
+        requestAnimationFrame(() => el.classList.add("is-on"))
+        setTimeout(() => {
+          el.classList.remove("is-on")
+          setTimeout(() => el.remove(), 600)
+        }, dur)
+      }
+      // Each prank: who goes first, when the other starts and when the
+      // effect fires (seconds after the first one starts), and the effect.
+      const PRANKS = [
+        // The engineer hits Enter 4.4 s in; the actor looks up as the digits come.
+        { name: "prank", first: "eng", then: 3.2, at: 4.4, fx: rain },
+        // The actor snaps 2.5 s in; the engineer jumps as the lights go out
+        // and the spotlight stays until his bow is over.
+        { name: "spot", first: "actor", then: 1.2, at: 2.5, fx: () => spotlight(6600) },
+      ]
       let pranking = false
+      let turn = 0
       const prank = async () => {
         const a = clips.actor
         const e = clips.eng
         if (!a || !e || !a.live() || !e.live()) return false
-        a.preload()
-        e.preload()
-        if (pranking || !a.ready() || !e.ready() || leaving || start || !onScreen || document.hidden) return false
+        // Only the next prank's videos are fetched, when it is due.
+        const p = PRANKS[turn % PRANKS.length]
+        a.preload(p.name)
+        e.preload(p.name)
+        if (pranking || !a.ready(p.name) || !e.ready(p.name) || leaving || start || !onScreen || document.hidden) return false
         pranking = true
+        turn++
+        const [one, two] = p.first === "eng" ? [e, a] : [a, e]
         await Promise.all([a.wrap(), e.wrap()])
-        await e.variant()
-        // He hits Enter 4.4 s in; the actor looks up just as the digits come.
-        setTimeout(() => a.variant(), 3200)
-        setTimeout(rain, 4400)
+        await one.variant(p.name)
+        setTimeout(() => two.variant(p.name), p.then * 1000)
+        setTimeout(p.fx, p.at * 1000)
         setTimeout(() => (pranking = false), 10000)
         return true
       }
