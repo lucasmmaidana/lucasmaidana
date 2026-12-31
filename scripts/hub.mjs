@@ -24,8 +24,8 @@ const MAIN = "https://www.lucasmaidana.me"
 // dx: how far to shift the figure sideways, in % of its own width, so the
 // body (not the whole picture, laptop included) sits in the middle.
 const FIGURES = {
-  actor: { still: "/img/hub/actor.webp", w: 382, h: 560, dx: 10.1, clip: "/video/hub-actor.mp4", variants: { prank: "/video/hub-actor-prank.mp4", spot: "/video/hub-actor-spot.mp4" } },
-  eng: { still: "/img/hub/eng.webp", w: 304, h: 560, dx: -4.9, clip: "/video/hub-eng.mp4", variants: { prank: "/video/hub-eng-prank.mp4", spot: "/video/hub-eng-spot.mp4" } },
+  actor: { still: "/img/hub/actor.webp", w: 382, h: 560, dx: 10.1, clip: "/video/hub-actor.mp4", variants: { prank: "/video/hub-actor-prank.mp4", spot: "/video/hub-actor-spot.mp4", "wall-in": "/video/hub-actor-wall-in.mp4", "wall-hold": "/video/hub-actor-wall-hold.mp4", "wall-out": "/video/hub-actor-wall-out.mp4" } },
+  eng: { still: "/img/hub/eng.webp", w: 308, h: 560, dx: -5.5, clip: "/video/hub-eng.mp4", variants: { prank: "/video/hub-eng-prank.mp4", spot: "/video/hub-eng-spot.mp4", "wall-in": "/video/hub-eng-wall-in.mp4", "wall-hold": "/video/hub-eng-wall-hold.mp4", "wall-out": "/video/hub-eng-wall-out.mp4" } },
 }
 
 const FLAG_AR = `<svg class="ig__flag" viewBox="0 0 36 26" aria-hidden="true" focusable="false"><clipPath id="flag-ar"><rect width="36" height="26" rx="4"/></clipPath><g clip-path="url(#flag-ar)"><rect width="36" height="26" fill="#74acdf"/><rect y="8.67" width="36" height="8.67" fill="#fff"/><circle cx="18" cy="13" r="2.6" fill="#f6b40e" stroke="#85340a" stroke-width=".5"/></g></svg>`
@@ -150,6 +150,7 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       const clamp = (n, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n))
       let s = 50
       let vel = 0 // the running spring's speed, for a spring that takes over
+      let onSeam = null // the figures react when the seam crowds them (below)
       // Everything is written straight onto the elements that move (no CSS
       // variable on the parent, no layout): clip-path for the halves,
       // transform for the figures and the knob, opacity for the labels.
@@ -169,6 +170,7 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         E.label.style.opacity = (1 - clamp(toActor / 0.6)).toFixed(3)
         knob.style.transform = "translate(calc(-50% + " + ((n - 50) / 100) * W + "px), -50%)"
         knob.style.opacity = (1 - clamp((Math.abs(n - 50) - 25) / 15)).toFixed(3)
+        if (onSeam) onSeam(n)
       }
 
       // A damped spring (Apple's damping ratio + response). It always starts
@@ -316,7 +318,9 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         }
         const prog = gl.createProgram()
         gl.attachShader(prog, shader(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x+1.,1.-p.y)*.5;gl_Position=vec4(p,0.,1.);}"))
-        gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, "precision mediump float;uniform sampler2D t;varying vec2 uv;void main(){vec3 c=texture2D(t,vec2(uv.x,min(uv.y*.5,.499))).rgb;float a=texture2D(t,vec2(uv.x,max(.5+uv.y*.5,.501))).r;gl_FragColor=vec4(c,a);}"))
+        // o: the clip's share of a cross-fade (colour is premultiplied, so
+        // scaling all four channels and adding two clips mixes them).
+        gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, "precision mediump float;uniform sampler2D t;uniform float o;varying vec2 uv;void main(){vec3 c=texture2D(t,vec2(uv.x,min(uv.y*.5,.499))).rgb;float a=texture2D(t,vec2(uv.x,max(.5+uv.y*.5,.501))).r;gl_FragColor=vec4(c,a)*o;}"))
         gl.linkProgram(prog)
         gl.useProgram(prog)
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
@@ -324,9 +328,17 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         const loc = gl.getAttribLocation(prog, "p")
         gl.enableVertexAttribArray(loc)
         gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
-        ;[gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE))
-        ;[gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR))
+        const opacity = gl.getUniformLocation(prog, "o")
+        gl.enable(gl.BLEND)
+        gl.blendFunc(gl.ONE, gl.ONE)
+        gl.clearColor(0, 0, 0, 0)
+        const textures = [0, 1].map(() => {
+          const t = gl.createTexture()
+          gl.bindTexture(gl.TEXTURE_2D, t)
+          ;[gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE))
+          ;[gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR))
+          return t
+        })
         const make = () => {
           const video = document.createElement("video")
           video.muted = true
@@ -349,9 +361,19 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
           img.addEventListener("error", load, { once: true })
         }
         let cur = main // the video being drawn
+        let prev = null // the one it is cross-fading from
+        let fadeFrom = 0
+        const FADE = 160 // ms
         let last = 0
         let onWrap = null
         let held = false // the loop waits on its first frame for a variant
+        let mode = "idle" // or the wall reaction's stage: in, hold, out
+        const paint = (video, o, i) => {
+          gl.bindTexture(gl.TEXTURE_2D, textures[i])
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video)
+          gl.uniform1f(opacity, o)
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+        }
         const draw = () => {
           // The loop wrapped: hold it on its first frame for whoever waits.
           if (cur === main && onWrap && main.currentTime < last - 0.5) {
@@ -369,54 +391,137 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
               canvas.height = cur.videoHeight / 2
               gl.viewport(0, 0, canvas.width, canvas.height)
             }
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, cur)
-            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+            gl.clear(gl.COLOR_BUFFER_BIT)
+            const t = prev ? clamp((performance.now() - fadeFrom) / FADE) : 1
+            if (t < 1 && prev.readyState >= 2) paint(prev, 1 - t, 0)
+            else if (prev) {
+              const was = prev
+              prev = null
+              stop(was)
+            }
+            paint(cur, t, 1)
             canvas.parentElement.classList.add("is-live")
           }
           requestAnimationFrame(draw)
         }
         main.addEventListener("playing", draw, { once: true })
+        // Shows a video from its start once it plays, cross-fading from the
+        // one on screen (when the poses differ) or cutting (when they match).
+        let token = 0
+        const stop = (v) => v && v !== cur && (v === main || v.dataset.wall) && v.pause()
+        const show = (video, fade) => {
+          const mine = ++token
+          const go = () => {
+            if (mine !== token || cur === video) return
+            const was = prev
+            const old = cur
+            prev = fade ? old : null
+            fadeFrom = performance.now()
+            cur = video
+            if (!fade) stop(old)
+            if (was !== prev) stop(was) // a fade cut short by this one
+          }
+          video.currentTime = 0
+          if (!video.paused) return go()
+          video.addEventListener("playing", go, { once: true })
+          video.play().catch(() => {})
+        }
         // Play only while the split is on screen.
         new IntersectionObserver(([e]) => {
-          if (cur !== main || held) return
+          if (cur !== main || held || mode !== "idle") return
           e.isIntersecting ? main.play().catch(() => {}) : main.pause()
         }).observe(split)
         const sources = JSON.parse(canvas.dataset.variants || "{}")
         const variants = {}
+        const preload = (name) => {
+          if (variants[name] || !sources[name]) return
+          const video = make()
+          variants[name] = video
+          video.preload = "auto"
+          video.src = sources[name]
+          // Safari on iPhone fetches only the metadata until a video plays
+          // (preload is a hint it ignores), so the variant was never ready
+          // there. Start it muted and stop it at once: then it buffers.
+          video
+            .play()
+            .then(() => {
+              if (cur === video || prev === video) return
+              video.pause()
+              video.currentTime = 0
+            })
+            .catch(() => {})
+        }
+        const ready = (name) => variants[name] && variants[name].readyState >= 2
+        // The wall: when the seam crowds the figure, it braces against it
+        // (in), keeps pushing while it stays crowded (hold, a loop) and lets
+        // go when it has room again (out, which ends on the loop's first
+        // frame). The way in starts from wherever the loop is, so it
+        // cross-fades; in hands over to hold on the same pose.
+        const WALL = ["wall-in", "wall-hold", "wall-out"]
+        let crowded = false
+        let wallSet = false
+        const wall = (name) => variants["wall-" + name]
+        const setUpWall = () => {
+          if (wallSet || !WALL.every((n) => sources[n])) return
+          wallSet = true
+          WALL.forEach(preload)
+          WALL.forEach((n) => (variants[n].dataset.wall = "1"))
+          wall("hold").loop = true
+          wall("in").addEventListener("ended", () => {
+            if (mode !== "in") return
+            mode = crowded ? "hold" : "out"
+            show(wall(mode), mode === "out")
+          })
+          wall("out").addEventListener("ended", () => {
+            if (mode !== "out") return
+            mode = "idle"
+            held = false
+            main.loop = true
+            show(main, false)
+          })
+        }
+        const squeeze = (on) => {
+          crowded = on
+          if (!wallSet) return
+          if (on && (mode === "idle" || mode === "out") && WALL.every(ready)) {
+            mode = "in"
+            show(wall("in"), true)
+          } else if (!on && (mode === "in" || mode === "hold")) {
+            mode = "out"
+            show(wall("out"), true)
+          }
+        }
         clips[canvas.dataset.side] = {
           live: () => main.readyState >= 2,
+          busy: () => mode !== "idle",
+          setUpWall,
+          squeeze,
           // Fetch a variant ahead of time, so it starts at once.
-          preload: (name) => {
-            if (variants[name]) return
-            const video = make()
-            variants[name] = video
-            video.preload = "auto"
-            video.src = sources[name]
-            // Safari on iPhone fetches only the metadata until a video plays
-            // (preload is a hint it ignores), so the variant was never ready
-            // there. Start it muted and stop it at once: then it buffers.
-            video
-              .play()
-              .then(() => {
-                video.pause()
-                video.currentTime = 0
-              })
-              .catch(() => {})
-          },
-          ready: (name) => variants[name] && variants[name].readyState >= 2,
+          preload,
+          ready,
           // Resolves once the loop is back on its first frame, held there.
           wrap: () => new Promise((done) => (onWrap = done)),
           // Plays the variant; resolves when it starts. The loop takes over
-          // from its first frame when the variant ends.
+          // from its first frame when the variant ends. The wall wins: a
+          // variant that starts while the figure braces is dropped.
           variant: (name) =>
             new Promise((started) => {
               const variant = variants[name]
               variant.currentTime = 0
-              variant.addEventListener("playing", () => ((cur = variant), started()), { once: true })
+              variant.addEventListener(
+                "playing",
+                () => {
+                  if (mode === "idle") cur = variant
+                  else variant.pause()
+                  started()
+                },
+                { once: true },
+              )
               const back = () => {
-                cur = main
+                if (cur !== variant && mode !== "idle") return
+                if (cur === variant) cur = main
                 held = false
-                main.play().catch(() => {})
+                if (mode === "idle") main.play().catch(() => {})
               }
               variant.addEventListener("ended", back, { once: true })
               variant.play().catch(() => (back(), started()))
@@ -424,6 +529,15 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         }
       }
       if (!still.matches) split.querySelectorAll("canvas[data-clip]").forEach(playClip)
+      // The wall's clips are fetched when the visitor first touches or
+      // points at the split; then each figure braces once its side is
+      // squeezed under 35%.
+      const wallUp = () => Object.values(clips).forEach((c) => c.setUpWall())
+      ;["pointerdown", "pointerenter", "focusin"].forEach((ev) => split.addEventListener(ev, wallUp, { once: true }))
+      onSeam = (n) => {
+        if (clips.actor) clips.actor.squeeze(n < 35)
+        if (clips.eng) clips.eng.squeeze(n > 65)
+      }
 
       // Every few seconds the seam gets a little push to one side and springs
       // back, to say "this slides". It alternates sides and stops for good once
@@ -557,7 +671,7 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         const p = PRANKS[turn % PRANKS.length]
         a.preload(p.name)
         e.preload(p.name)
-        if (pranking || !a.ready(p.name) || !e.ready(p.name) || leaving || start || !onScreen || document.hidden) return false
+        if (pranking || a.busy() || e.busy() || !a.ready(p.name) || !e.ready(p.name) || leaving || start || !onScreen || document.hidden) return false
         pranking = true
         turn++
         const [one, two] = p.first === "eng" ? [e, a] : [a, e]

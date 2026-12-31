@@ -1,7 +1,7 @@
 """Turns a green-screen memoji video (from Gemini) into the hub's animation.
 
     python3 scripts/memoji-clip.py VIDEO START END NAME [HEIGHT] [FADE]
-        [--variant VIDEO START END SUFFIX [FADE]]...
+        [--variant VIDEO START END SUFFIX [FADE | loopN | 0]]...
 
 START and END are frame numbers (24 fps) of a stretch whose first and last
 frames match, so it loops without a jump. When they only nearly match, FADE
@@ -11,12 +11,16 @@ START >= FADE), so the loop's end flows into its start.
 A variant is a one-off clip that starts on the loop's first frame and ends
 back on it (made from that frame with Gemini). Its last FADE frames (12 by
 default) are blended into the loop's first frame, so the loop takes over
-without a jump. All clips share one crop, so the figure stays put when the
+without a jump. A variant can instead loop on itself (loopN: its last N
+frames blend into the ones just before its START) or end as it is (0), for
+clips that hand over to each other, like the wall reaction's way in, hold
+and way out. All clips share one crop, so the figure stays put when the
 page switches between them. A variant made at another size or framing (say,
 from a vertical first frame) is scaled and moved so its first frame lines up
 with the loop's. Gemini also drifts in colour from one video to the next, so
 each variant's colours are matched to the loop's: a per-channel gain and
-offset fitted on the figure in the two first frames. Stray specks (Gemini
+offset fitted on the figure in the loop's first frame and the variant
+video's first frame (frame 0, whatever START is). Stray specks (Gemini
 sometimes draws debris) are dropped: only the figure, the biggest shape, is
 kept. Writes:
   video/hub-NAME.mp4         the loop: H.264, premultiplied colour on top,
@@ -36,7 +40,7 @@ variants = []
 while "--variant" in args:
     i = args.index("--variant")
     rest = args[i + 1:]
-    n = 5 if len(rest) > 4 and rest[4].isdigit() else 4
+    n = 5 if len(rest) > 4 and (rest[4].isdigit() or rest[4].startswith("loop")) else 4
     variants.append(rest[:n])
     args = args[:i] + rest[n:]
 video, start, end, name = args[0], int(args[1]), int(args[2]), args[3]
@@ -45,11 +49,14 @@ fade = int(args[5]) if len(args) > 5 else 0
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
 
-def frames_of(path):
+def frames_of(path, cache={}):
+    if path in cache:  # several variants can come from one video
+        return cache[path]
     tmp = tempfile.mkdtemp()
     subprocess.run(["ffmpeg", "-v", "error", "-i", path, f"{tmp}/%04d.png"], check=True)
     every = sorted(f for f in os.listdir(tmp) if f.endswith(".png"))
-    return lambda i: np.asarray(Image.open(f"{tmp}/{every[i]}").convert("RGB")).astype(np.float32)
+    cache[path] = lambda i: np.asarray(Image.open(f"{tmp}/{every[i]}").convert("RGB")).astype(np.float32)
+    return cache[path]
 
 
 def key(x):
@@ -101,15 +108,17 @@ rb = bbox(ref[..., 3])
 for n, spec in enumerate(variants):
     vload = frames_of(spec[0])
     vs, ve, suffix = int(spec[1]), int(spec[2]), spec[3]
-    vfade = int(spec[4]) if len(spec) > 4 else 12
-    # Line the variant's first frame up with the loop's: same height, same
-    # feet. Works in the loop video's frame size.
-    vb = bbox(key(vload(vs))[..., 3])
+    mode = spec[4] if len(spec) > 4 else "12"
+    self_loop = mode.startswith("loop")
+    vfade = int(mode[4:] if self_loop else mode)
+    # Line the video's first frame (made from the loop's) up with the loop's:
+    # same height, same feet. Works in the loop video's frame size.
+    vb = bbox(key(vload(0))[..., 3])
     scale = (rb[3] - rb[1]) / (vb[3] - vb[1])
     ox = (rb[0] + rb[2]) / 2 - scale * (vb[0] + vb[2]) / 2
     oy = rb[3] - scale * vb[3]
     # Gemini's own first frames are off by a pixel or two: leave those alone.
-    moved = abs(scale - 1) > 0.02 or abs(ox) > 6 or abs(oy) > 6 or vload(vs).shape[:2] != (fh, fw)
+    moved = abs(scale - 1) > 0.02 or abs(ox) > 6 or abs(oy) > 6 or vload(0).shape[:2] != (fh, fw)
 
     def place(x):
         if not moved:
@@ -119,7 +128,7 @@ for n, spec in enumerate(variants):
         return np.asarray(im).astype(np.float32)
 
     # Colour: fit each channel of the variant's first frame to the loop's.
-    v0 = key(place(vload(vs)))
+    v0 = key(place(vload(0)))
     m = (v0[..., 3] > 240) & (ref[..., 3] > 240)
     gain, off = [], []
     for c in range(3):
@@ -130,13 +139,15 @@ for n, spec in enumerate(variants):
     print(f"{suffix}: scale {scale:.3f}, shift {ox:.0f},{oy:.0f}; colour gain {np.round(gain, 3)}, offset {np.round(off, 1)}")
     for i in range(vs, ve):
         x = place(vload(i))
-        k = i - vs - (ve - vs - vfade)
-        if k >= 0:  # cross-fade into the loop's first frame
+        k = i - vs - (ve - vs - vfade) if vfade else -1
+        if k >= 0:
             t = (k + 1) / (vfade + 1)
-            x = x * (1 - t) + first * t
+            # into the frames that lead into its own START, or into the
+            # loop's first frame
+            x = x * (1 - t) + (place(vload(vs - vfade + k)) if self_loop else first) * t
         y = key(x)
         y[..., :3] = y[..., :3] * gain + off
-        if k >= 0:  # the end blends into the loop's own colours
+        if k >= 0 and not self_loop:  # the end blends into the loop's own colours
             y[..., :3] = y[..., :3] * (1 - t) + key(x)[..., :3] * t
         keep(f"v{n}", i - vs, y)
     clips.append((f"hub-{name}-{suffix}", f"v{n}", ve - vs))
