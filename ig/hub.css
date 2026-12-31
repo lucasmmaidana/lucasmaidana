@@ -170,7 +170,7 @@
 .hub__half--eng .hub__figure {
   left: 75%;
 }
-.hub__figure img,
+.hub__still,
 .hub__figure canvas {
   position: absolute;
   inset: 0;
@@ -189,7 +189,7 @@
   border-radius: 50%;
   background: radial-gradient(closest-side, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.1) 55%, transparent);
   filter: blur(6px);
-  transform: translate(-50%, 50%);
+  transform: translate(calc(-50% + var(--lean, 0px)), 50%);
 }
 .hub__half--actor .hub__figure {
   --feet-x: 39.9%;
@@ -245,8 +245,36 @@
 .hub__figure.is-live canvas {
   opacity: 1;
 }
-.hub__figure.is-live img {
+.hub__figure.is-live .hub__still {
   opacity: 0;
+}
+/* Crowded by the seam, the figure switches to a still: a blur on the way,
+   then braced against the wall, straining a little. */
+.hub__pose {
+  position: absolute;
+  max-width: none;
+  visibility: hidden;
+}
+.hub__figure[data-pose] canvas,
+.hub__figure[data-pose] .hub__still {
+  visibility: hidden;
+}
+.hub__figure[data-pose="blur"] .hub__pose[data-pose="blur"],
+.hub__figure[data-pose="hold"] .hub__pose[data-pose="hold"] {
+  visibility: visible;
+}
+.hub__figure[data-pose="hold"] .hub__pose[data-pose="hold"] {
+  animation: hub-strain 0.14s linear infinite alternate;
+}
+@keyframes hub-strain {
+  to {
+    transform: translateX(0.6%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub__figure[data-pose="hold"] .hub__pose[data-pose="hold"] {
+    animation: none;
+  }
 }
 .hub__clip-src {
   position: absolute;

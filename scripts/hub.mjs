@@ -24,8 +24,12 @@ const MAIN = "https://www.lucasmaidana.me"
 // dx: how far to shift the figure sideways, in % of its own width, so the
 // body (not the whole picture, laptop included) sits in the middle.
 const FIGURES = {
-  actor: { still: "/img/hub/actor.webp", w: 382, h: 560, dx: 10.1, clip: "/video/hub-actor.mp4", variants: { prank: "/video/hub-actor-prank.mp4", spot: "/video/hub-actor-spot.mp4" } },
-  eng: { still: "/img/hub/eng.webp", w: 304, h: 560, dx: -4.9, clip: "/video/hub-eng.mp4", variants: { prank: "/video/hub-eng-prank.mp4", spot: "/video/hub-eng-spot.mp4" } },
+  actor: { still: "/img/hub/actor.webp", w: 382, h: 560, dx: 10.1,
+    // Stills for when the seam crowds the figure: a blur on the way, then
+    // braced against the wall. Placement from scripts/memoji-pose.py.
+    poses: { blur: { left: 24.15, top: 10.17, width: 61.78, height: 88.93 }, hold: { left: -0.68, top: 14.15, width: 71.73, height: 85.0 } }, clip: "/video/hub-actor.mp4", variants: { prank: "/video/hub-actor-prank.mp4", spot: "/video/hub-actor-spot.mp4" } },
+  eng: { still: "/img/hub/eng.webp", w: 304, h: 560, dx: -4.9,
+    poses: { blur: { left: 3.69, top: 3.04, width: 83.55, height: 96.25 }, hold: { left: 4.37, top: 5.49, width: 92.76, height: 93.93 } }, clip: "/video/hub-eng.mp4", variants: { prank: "/video/hub-eng-prank.mp4", spot: "/video/hub-eng-spot.mp4" } },
 }
 
 const FLAG_AR = `<svg class="ig__flag" viewBox="0 0 36 26" aria-hidden="true" focusable="false"><clipPath id="flag-ar"><rect width="36" height="26" rx="4"/></clipPath><g clip-path="url(#flag-ar)"><rect width="36" height="26" fill="#74acdf"/><rect y="8.67" width="36" height="8.67" fill="#fff"/><circle cx="18" cy="13" r="2.6" fill="#f6b40e" stroke="#85340a" stroke-width=".5"/></g></svg>`
@@ -66,7 +70,9 @@ const half = (side, c) => {
             <span class="hub__sub">${c[side].sub}</span>
           </span>
           <span class="hub__figure" style="aspect-ratio: ${f.w} / ${f.h}${f.dx ? `; --dx: ${f.dx}%` : ""}">
-            <img src="${IMG(f.still)}" alt="" width="${f.w}" height="${f.h}" fetchpriority="high" />${
+            <img class="hub__still" src="${IMG(f.still)}" alt="" width="${f.w}" height="${f.h}" fetchpriority="high" />${Object.entries(f.poses || {})
+              .map(([pose, b]) => `\n            <img class="hub__pose" data-pose="${pose}" data-src="${IMG(`/img/hub/${side}-${pose}.webp`)}" alt="" style="left: ${b.left}%; top: ${b.top}%; width: ${b.width}%; height: ${b.height}%" />`)
+              .join("")}${
               f.clip ? `\n            <canvas width="${f.w}" height="${f.h}" data-side="${side}" data-clip="${IMG(f.clip)}"${f.variants ? ` data-variants='${JSON.stringify(Object.fromEntries(Object.entries(f.variants).map(([k, p]) => [k, IMG(p)])))}'` : ""}></canvas>` : ""
             }
           </span>
@@ -150,6 +156,7 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       const clamp = (n, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n))
       let s = 50
       let vel = 0 // the running spring's speed, for a spring that takes over
+      let onSeam = null // the figures react when the seam crowds them (below)
       // Everything is written straight onto the elements that move (no CSS
       // variable on the parent, no layout): clip-path for the halves,
       // transform for the figures and the knob, opacity for the labels.
@@ -169,6 +176,7 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         E.label.style.opacity = (1 - clamp(toActor / 0.6)).toFixed(3)
         knob.style.transform = "translate(calc(-50% + " + ((n - 50) / 100) * W + "px), -50%)"
         knob.style.opacity = (1 - clamp((Math.abs(n - 50) - 25) / 15)).toFixed(3)
+        if (onSeam) onSeam(n)
       }
 
       // A damped spring (Apple's damping ratio + response). It always starts
@@ -352,6 +360,7 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         let last = 0
         let onWrap = null
         let held = false // the loop waits on its first frame for a variant
+        let frozen = false // a pose is showing instead
         const draw = () => {
           // The loop wrapped: hold it on its first frame for whoever waits.
           if (cur === main && onWrap && main.currentTime < last - 0.5) {
@@ -378,13 +387,19 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         main.addEventListener("playing", draw, { once: true })
         // Play only while the split is on screen.
         new IntersectionObserver(([e]) => {
-          if (cur !== main || held) return
+          if (cur !== main || held || frozen) return
           e.isIntersecting ? main.play().catch(() => {}) : main.pause()
         }).observe(split)
         const sources = JSON.parse(canvas.dataset.variants || "{}")
         const variants = {}
         clips[canvas.dataset.side] = {
           live: () => main.readyState >= 2,
+          // Stops on the frame on screen while a pose shows, and goes on.
+          freeze: (on) => {
+            frozen = on
+            if (on) cur.pause()
+            else if (!(cur === main && held)) cur.play().catch(() => {})
+          },
           // Fetch a variant ahead of time, so it starts at once.
           preload: (name) => {
             if (variants[name]) return
@@ -424,6 +439,52 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         }
       }
       if (!still.matches) split.querySelectorAll("canvas[data-clip]").forEach(playClip)
+
+      // The wall: drag the seam until a side is under 35% and its figure
+      // braces against it, a still with a blur on the way in and out (none
+      // with reduced motion). Its animation stops meanwhile and goes on from
+      // there. The stills load on the first touch, hover or focus.
+      const figs = { actor: A.fig, eng: E.fig }
+      const crowded = { actor: false, eng: false }
+      const timers = {}
+      const BLUR = 90 // ms
+      const loadPoses = () => split.querySelectorAll(".hub__pose:not([src])").forEach((i) => (i.src = i.dataset.src))
+      ;["pointerdown", "pointerenter", "focusin"].forEach((ev) => split.addEventListener(ev, loadPoses, { once: true }))
+      const pose = (side, value) => (value ? (figs[side].dataset.pose = value) : delete figs[side].dataset.pose)
+      const brace = (side, on) => {
+        if (crowded[side] === on) return
+        const imgs = [...figs[side].querySelectorAll(".hub__pose")]
+        if (on && !imgs.every((i) => i.complete && i.naturalWidth)) return // not loaded yet: next move
+        crowded[side] = on
+        clearTimeout(timers[side])
+        if (on && clips[side]) clips[side].freeze(true)
+        const settle = () => {
+          pose(side, on ? "hold" : "")
+          if (on) lean(side, s)
+          else figs[side].style.removeProperty("--lean")
+          if (!on && clips[side]) clips[side].freeze(false)
+        }
+        if (still.matches) return settle()
+        pose(side, "blur")
+        timers[side] = setTimeout(settle, BLUR)
+      }
+      // Braced, the figure leans on the seam itself: its hands (the actor's
+      // right edge, the engineer's left) move to where the seam is now.
+      const lean = (side, n) => {
+        const img = figs[side].querySelector('.hub__pose[data-pose="hold"]')
+        const was = parseFloat(img.style.translate) || 0
+        const r = img.getBoundingClientRect()
+        const seam = split.getBoundingClientRect().left + (n / 100) * split.clientWidth
+        const x = (was + seam - (side === "actor" ? r.right : r.left)).toFixed(1) + "px"
+        img.style.translate = x
+        figs[side].style.setProperty("--lean", figs[side].dataset.pose === "hold" ? x : "0px") // the shadow follows
+      }
+      onSeam = (n) => {
+        brace("actor", n < 35)
+        brace("eng", n > 65)
+        if (crowded.actor) lean("actor", n)
+        if (crowded.eng) lean("eng", n)
+      }
 
       // Every few seconds the seam gets a little push to one side and springs
       // back, to say "this slides". It alternates sides and stops for good once
@@ -557,7 +618,7 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         const p = PRANKS[turn % PRANKS.length]
         a.preload(p.name)
         e.preload(p.name)
-        if (pranking || !a.ready(p.name) || !e.ready(p.name) || leaving || start || !onScreen || document.hidden) return false
+        if (pranking || crowded.actor || crowded.eng || !a.ready(p.name) || !e.ready(p.name) || leaving || start || !onScreen || document.hidden) return false
         pranking = true
         turn++
         const [one, two] = p.first === "eng" ? [e, a] : [a, e]
