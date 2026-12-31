@@ -388,11 +388,22 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
           // Fetch a variant ahead of time, so it starts at once.
           preload: (name) => {
             if (variants[name]) return
-            variants[name] = make()
-            variants[name].preload = "auto"
-            variants[name].src = sources[name]
+            const video = make()
+            variants[name] = video
+            video.preload = "auto"
+            video.src = sources[name]
+            // Safari on iPhone fetches only the metadata until a video plays
+            // (preload is a hint it ignores), so the variant was never ready
+            // there. Start it muted and stop it at once: then it buffers.
+            video
+              .play()
+              .then(() => {
+                video.pause()
+                video.currentTime = 0
+              })
+              .catch(() => {})
           },
-          ready: (name) => variants[name] && variants[name].readyState >= 3,
+          ready: (name) => variants[name] && variants[name].readyState >= 2,
           // Resolves once the loop is back on its first frame, held there.
           wrap: () => new Promise((done) => (onWrap = done)),
           // Plays the variant; resolves when it starts. The loop takes over
