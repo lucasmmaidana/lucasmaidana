@@ -25,11 +25,11 @@ const MAIN = "https://www.lucasmaidana.me"
 // body (not the whole picture, laptop included) sits in the middle.
 const FIGURES = {
   actor: { still: "/img/hub/actor.webp", w: 382, h: 560, dx: 10.1,
-    // Stills for when the seam crowds the figure: a blur on the way, then
-    // braced against the wall. Placement from scripts/memoji-pose.py.
-    poses: { blur: { left: 24.15, top: 10.17, width: 61.78, height: 88.93 }, hold: { left: -0.68, top: 14.15, width: 71.73, height: 85.0 } }, clip: "/video/hub-actor.mp4", variants: { prank: "/video/hub-actor-prank.mp4", spot: "/video/hub-actor-spot.mp4" } },
+    // A still of the figure braced against the wall, for when the seam
+    // crowds it. Placement from scripts/memoji-pose.py.
+    poses: { hold: { left: -0.68, top: 14.15, width: 71.73, height: 85.0 } }, clip: "/video/hub-actor.mp4", variants: { prank: "/video/hub-actor-prank.mp4", spot: "/video/hub-actor-spot.mp4" } },
   eng: { still: "/img/hub/eng.webp", w: 304, h: 560, dx: -4.9,
-    poses: { blur: { left: 3.69, top: 3.04, width: 83.55, height: 96.25 }, hold: { left: 4.39, top: 5.54, width: 92.76, height: 93.75 } }, clip: "/video/hub-eng.mp4", variants: { prank: "/video/hub-eng-prank.mp4", spot: "/video/hub-eng-spot.mp4" } },
+    poses: { hold: { left: 4.39, top: 5.54, width: 92.76, height: 93.75 } }, clip: "/video/hub-eng.mp4", variants: { prank: "/video/hub-eng-prank.mp4", spot: "/video/hub-eng-spot.mp4" } },
 }
 
 const FLAG_AR = `<svg class="ig__flag" viewBox="0 0 36 26" aria-hidden="true" focusable="false"><clipPath id="flag-ar"><rect width="36" height="26" rx="4"/></clipPath><g clip-path="url(#flag-ar)"><rect width="36" height="26" fill="#74acdf"/><rect y="8.67" width="36" height="8.67" fill="#fff"/><circle cx="18" cy="13" r="2.6" fill="#f6b40e" stroke="#85340a" stroke-width=".5"/></g></svg>`
@@ -135,6 +135,7 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       </div>
 
       <nav class="hub__split" aria-label="${c.choose}">
+        <svg class="hub__defs" aria-hidden="true" width="0" height="0"><filter id="hub-smear" x="-25%" width="150%"><feGaussianBlur stdDeviation="6 0.01" /></filter></svg>
         ${half("actor", c)}
         ${half("eng", c)}
         <span class="hub__knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></span>
@@ -441,37 +442,41 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       if (!still.matches) split.querySelectorAll("canvas[data-clip]").forEach(playClip)
 
       // The wall: drag the seam until a side is under 35% and its figure
-      // braces against it, a still with a blur on the way in and out (none
-      // with reduced motion). Its animation stops meanwhile and goes on from
-      // there. The stills load on the first touch, hover or focus.
+      // braces against it, a still that cross-fades in with a sideways smear
+      // (a cut with reduced motion). Its animation stops meanwhile and goes
+      // on from there. The stills load on the first touch, hover or focus.
       const figs = { actor: A.fig, eng: E.fig }
       const crowded = { actor: false, eng: false }
       const timers = {}
-      const BLUR = 90 // ms
+      const SWAP = 140 // ms, as in the CSS
+      const SMEAR = true
       const loadPoses = () => split.querySelectorAll(".hub__pose:not([src])").forEach((i) => (i.src = i.dataset.src))
       ;["pointerdown", "pointerenter", "focusin"].forEach((ev) => split.addEventListener(ev, loadPoses, { once: true }))
-      const pose = (side, value) => (value ? (figs[side].dataset.pose = value) : delete figs[side].dataset.pose)
       const brace = (side, on) => {
         if (crowded[side] === on) return
-        const imgs = [...figs[side].querySelectorAll(".hub__pose")]
-        if (on && !imgs.every((i) => i.complete && i.naturalWidth)) return // not loaded yet: next move
+        const fig = figs[side]
+        const img = fig.querySelector(".hub__pose")
+        if (on && !(img.complete && img.naturalWidth)) return // not loaded yet: next move
         crowded[side] = on
+        if (clips[side]) clips[side].freeze(on)
         clearTimeout(timers[side])
-        if (on && clips[side]) clips[side].freeze(true)
-        const settle = () => {
-          pose(side, on ? "hold" : "")
-          if (on) lean(side, s)
-          else figs[side].style.removeProperty("--lean")
-          if (!on && clips[side]) clips[side].freeze(false)
+        if (SMEAR && !still.matches) {
+          fig.classList.add("is-swapping")
+          void fig.offsetWidth // start the fade from the current state
+          timers[side] = setTimeout(() => fig.classList.remove("is-swapping"), SWAP + 20)
         }
-        if (still.matches) return settle()
-        pose(side, "blur")
-        timers[side] = setTimeout(settle, BLUR)
+        if (on) {
+          fig.dataset.pose = "hold"
+          lean(side, s)
+        } else {
+          delete fig.dataset.pose
+          fig.style.removeProperty("--lean")
+        }
       }
       // Braced, the figure leans on the seam itself: its hands (the actor's
       // right edge, the engineer's left) move to where the seam is now.
       const lean = (side, n) => {
-        const img = figs[side].querySelector('.hub__pose[data-pose="hold"]')
+        const img = figs[side].querySelector(".hub__pose")
         const was = parseFloat(img.style.translate) || 0
         const r = img.getBoundingClientRect()
         const seam = split.getBoundingClientRect().left + (n / 100) * split.clientWidth

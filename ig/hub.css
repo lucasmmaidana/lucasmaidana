@@ -248,23 +248,34 @@
 .hub__figure.is-live .hub__still {
   opacity: 0;
 }
-/* Crowded by the seam, the figure switches to a still: a blur on the way,
-   then braced against the wall, straining a little. */
+/* Crowded by the seam, the figure switches to a still of it braced against
+   the wall, straining a little. The swap is a quick cross-fade smeared
+   sideways (#hub-smear, a horizontal blur), like a fast move. */
 .hub__pose {
   position: absolute;
   max-width: none;
+  opacity: 0;
   visibility: hidden;
 }
-.hub__figure[data-pose] canvas,
-.hub__figure[data-pose] .hub__still {
-  visibility: hidden;
+.hub__figure[data-pose="hold"] canvas,
+.hub__figure[data-pose="hold"] .hub__still {
+  opacity: 0;
 }
-.hub__figure[data-pose="blur"] .hub__pose[data-pose="blur"],
-.hub__figure[data-pose="hold"] .hub__pose[data-pose="hold"] {
+.hub__figure[data-pose="hold"] .hub__pose,
+.hub__figure.is-swapping .hub__pose {
   visibility: visible;
 }
-.hub__figure[data-pose="hold"] .hub__pose[data-pose="hold"] {
+.hub__figure[data-pose="hold"] .hub__pose {
+  opacity: 1;
   animation: hub-strain 0.14s linear infinite alternate;
+}
+.hub__figure.is-swapping {
+  filter: url(#hub-smear);
+}
+.hub__figure.is-swapping canvas,
+.hub__figure.is-swapping .hub__still,
+.hub__figure.is-swapping .hub__pose {
+  transition: opacity 0.14s ease-out;
 }
 @keyframes hub-strain {
   to {
@@ -272,9 +283,12 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hub__figure[data-pose="hold"] .hub__pose[data-pose="hold"] {
+  .hub__figure[data-pose="hold"] .hub__pose {
     animation: none;
   }
+}
+.hub__defs {
+  position: absolute;
 }
 .hub__clip-src {
   position: absolute;
