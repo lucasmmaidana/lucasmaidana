@@ -249,33 +249,23 @@
   opacity: 0;
 }
 /* Crowded by the seam, the figure switches to a still of it braced against
-   the wall, straining a little. The swap is a quick cross-fade smeared
-   sideways (#hub-smear, a horizontal blur), like a fast move. */
+   the wall, straining a little. The script cross-fades them, through a
+   smeared copy of the still. */
+.hub__brace {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.hub__figure[data-pose] .hub__brace {
+  visibility: visible;
+}
 .hub__pose {
   position: absolute;
   max-width: none;
   opacity: 0;
-  visibility: hidden;
 }
-.hub__figure[data-pose="hold"] canvas,
-.hub__figure[data-pose="hold"] .hub__still {
-  opacity: 0;
-}
-.hub__figure[data-pose="hold"] .hub__pose,
-.hub__figure.is-swapping .hub__pose {
-  visibility: visible;
-}
-.hub__figure[data-pose="hold"] .hub__pose {
-  opacity: 1;
+.hub__figure.is-braced .hub__pose:not(.hub__pose--smear) {
   animation: hub-strain 0.14s linear infinite alternate;
-}
-.hub__figure.is-swapping {
-  filter: url(#hub-smear);
-}
-.hub__figure.is-swapping canvas,
-.hub__figure.is-swapping .hub__still,
-.hub__figure.is-swapping .hub__pose {
-  transition: opacity 0.14s ease-out;
 }
 @keyframes hub-strain {
   to {
@@ -283,12 +273,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hub__figure[data-pose="hold"] .hub__pose {
+  .hub__figure.is-braced .hub__pose {
     animation: none;
   }
-}
-.hub__defs {
-  position: absolute;
 }
 .hub__clip-src {
   position: absolute;

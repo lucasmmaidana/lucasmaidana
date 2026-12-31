@@ -27,9 +27,9 @@ const FIGURES = {
   actor: { still: "/img/hub/actor.webp", w: 382, h: 560, dx: 10.1,
     // A still of the figure braced against the wall, for when the seam
     // crowds it. Placement from scripts/memoji-pose.py.
-    poses: { hold: { left: -0.68, top: 14.15, width: 71.73, height: 85.0 } }, clip: "/video/hub-actor.mp4", variants: { prank: "/video/hub-actor-prank.mp4", spot: "/video/hub-actor-spot.mp4" } },
+    poses: { hold: { left: -3.41, top: 8.55, width: 76.44, height: 90.54, smear: { left: -8.38, width: 86.39 } } }, clip: "/video/hub-actor.mp4", variants: { prank: "/video/hub-actor-prank.mp4", spot: "/video/hub-actor-spot.mp4" } },
   eng: { still: "/img/hub/eng.webp", w: 304, h: 560, dx: -4.9,
-    poses: { hold: { left: 4.39, top: 5.54, width: 92.76, height: 93.75 } }, clip: "/video/hub-eng.mp4", variants: { prank: "/video/hub-eng-prank.mp4", spot: "/video/hub-eng-spot.mp4" } },
+    poses: { hold: { left: 4.59, top: 5.93, width: 92.43, height: 93.39, smear: { left: -0.34, width: 102.3 } } }, clip: "/video/hub-eng.mp4", variants: { prank: "/video/hub-eng-prank.mp4", spot: "/video/hub-eng-spot.mp4" } },
 }
 
 const FLAG_AR = `<svg class="ig__flag" viewBox="0 0 36 26" aria-hidden="true" focusable="false"><clipPath id="flag-ar"><rect width="36" height="26" rx="4"/></clipPath><g clip-path="url(#flag-ar)"><rect width="36" height="26" fill="#74acdf"/><rect y="8.67" width="36" height="8.67" fill="#fff"/><circle cx="18" cy="13" r="2.6" fill="#f6b40e" stroke="#85340a" stroke-width=".5"/></g></svg>`
@@ -71,7 +71,12 @@ const half = (side, c) => {
           </span>
           <span class="hub__figure" style="aspect-ratio: ${f.w} / ${f.h}${f.dx ? `; --dx: ${f.dx}%` : ""}">
             <img class="hub__still" src="${IMG(f.still)}" alt="" width="${f.w}" height="${f.h}" fetchpriority="high" />${Object.entries(f.poses || {})
-              .map(([pose, b]) => `\n            <img class="hub__pose" data-pose="${pose}" data-src="${IMG(`/img/hub/${side}-${pose}.webp`)}" alt="" style="left: ${b.left}%; top: ${b.top}%; width: ${b.width}%; height: ${b.height}%" />`)
+              .map(
+                ([pose, b]) => `\n            <span class="hub__brace">
+              <img class="hub__pose hub__pose--smear" data-src="${IMG(`/img/hub/${side}-${pose}-smear.webp`)}" alt="" style="left: ${b.smear.left}%; top: ${b.top}%; width: ${b.smear.width}%; height: ${b.height}%" />
+              <img class="hub__pose" data-src="${IMG(`/img/hub/${side}-${pose}.webp`)}" alt="" style="left: ${b.left}%; top: ${b.top}%; width: ${b.width}%; height: ${b.height}%" />
+            </span>`,
+              )
               .join("")}${
               f.clip ? `\n            <canvas width="${f.w}" height="${f.h}" data-side="${side}" data-clip="${IMG(f.clip)}"${f.variants ? ` data-variants='${JSON.stringify(Object.fromEntries(Object.entries(f.variants).map(([k, p]) => [k, IMG(p)])))}'` : ""}></canvas>` : ""
             }
@@ -135,7 +140,6 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       </div>
 
       <nav class="hub__split" aria-label="${c.choose}">
-        <svg class="hub__defs" aria-hidden="true" width="0" height="0"><filter id="hub-smear" x="-25%" width="150%"><feGaussianBlur stdDeviation="6 0.01" /></filter></svg>
         ${half("actor", c)}
         ${half("eng", c)}
         <span class="hub__knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></span>
@@ -325,9 +329,11 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         }
         const prog = gl.createProgram()
         gl.attachShader(prog, shader(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x+1.,1.-p.y)*.5;gl_Position=vec4(p,0.,1.);}"))
-        gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, "precision mediump float;uniform sampler2D t;varying vec2 uv;void main(){vec3 c=texture2D(t,vec2(uv.x,min(uv.y*.5,.499))).rgb;float a=texture2D(t,vec2(uv.x,max(.5+uv.y*.5,.501))).r;gl_FragColor=vec4(c,a);}"))
+        gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, "precision mediump float;uniform sampler2D t;uniform float b;varying vec2 uv;vec4 px(float x){return vec4(texture2D(t,vec2(x,min(uv.y*.5,.499))).rgb,texture2D(t,vec2(x,max(.5+uv.y*.5,.501))).r);}void main(){vec4 s=vec4(0.);for(int i=-4;i<=4;i++)s+=px(uv.x+float(i)*b);gl_FragColor=s/9.;}"))
         gl.linkProgram(prog)
         gl.useProgram(prog)
+        const blurAt = gl.getUniformLocation(prog, "b")
+        let smear = 0
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
         const loc = gl.getAttribLocation(prog, "p")
@@ -380,6 +386,7 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
               gl.viewport(0, 0, canvas.width, canvas.height)
             }
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, cur)
+            gl.uniform1f(blurAt, smear * 0.012) // 9 taps, up to ±5% of the width
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
             canvas.parentElement.classList.add("is-live")
           }
@@ -395,11 +402,15 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         const variants = {}
         clips[canvas.dataset.side] = {
           live: () => main.readyState >= 2,
-          // Stops on the frame on screen while a pose shows, and goes on.
+          // Smears the figure sideways, 0 (sharp) to 1, as it fades out.
+          smear: (v) => (smear = v),
+          // Stops while a pose shows. After it the loop starts over from its
+          // first frame; a variant that was playing goes on.
           freeze: (on) => {
             frozen = on
-            if (on) cur.pause()
-            else if (!(cur === main && held)) cur.play().catch(() => {})
+            if (on) return cur.pause()
+            if (cur === main) main.currentTime = 0
+            if (!(cur === main && held)) cur.play().catch(() => {})
           },
           // Fetch a variant ahead of time, so it starts at once.
           preload: (name) => {
@@ -442,47 +453,67 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       if (!still.matches) split.querySelectorAll("canvas[data-clip]").forEach(playClip)
 
       // The wall: drag the seam until a side is under 35% and its figure
-      // braces against it, a still that cross-fades in with a sideways smear
-      // (a cut with reduced motion). Its animation stops meanwhile and goes
-      // on from there. The stills load on the first touch, hover or focus.
+      // braces against it, a still. The swap takes 140 ms: the animation
+      // fades out smearing sideways (in its shader), a smeared copy of the
+      // still flashes and the sharp still fades in; the way back runs it
+      // backwards, and either can be caught halfway. (CSS and SVG filters
+      // don't blur on iPhone, so the smears are drawn, not filtered.) With
+      // reduced motion it cuts. The animation stops meanwhile and starts
+      // over when the figure lets go. The stills load on the first touch, hover or focus.
       const figs = { actor: A.fig, eng: E.fig }
       const crowded = { actor: false, eng: false }
-      const timers = {}
-      const SWAP = 140 // ms, as in the CSS
-      const SMEAR = true
+      const progress = { actor: 0, eng: 0 }
+      const running = {}
+      const SWAP = 140 // ms
       const loadPoses = () => split.querySelectorAll(".hub__pose:not([src])").forEach((i) => (i.src = i.dataset.src))
       ;["pointerdown", "pointerenter", "focusin"].forEach((ev) => split.addEventListener(ev, loadPoses, { once: true }))
+      const show = (side, p) => {
+        progress[side] = p
+        const fig = figs[side]
+        const [blurred, sharp] = fig.querySelectorAll(".hub__pose")
+        const live = fig.classList.contains("is-live")
+        const base = live ? fig.querySelector("canvas") : fig.querySelector(".hub__still")
+        if (p > 0) fig.dataset.pose = "hold"
+        else delete fig.dataset.pose
+        fig.classList.toggle("is-braced", p === 1)
+        base.style.opacity = p > 0 ? 1 - p : ""
+        if (live && clips[side]) clips[side].smear(p)
+        blurred.style.opacity = (p < 0.5 ? p * 2 : (1 - p) * 2).toFixed(3)
+        sharp.style.opacity = clamp((p - 0.5) * 2).toFixed(3)
+      }
+      const swap = (side, to) => {
+        cancelAnimationFrame(running[side])
+        if (still.matches) return show(side, to)
+        const from = progress[side]
+        const t0 = performance.now()
+        const dur = Math.abs(to - from) * SWAP
+        const step = (now) => {
+          const k = dur ? clamp((now - t0) / dur) : 1
+          show(side, from + (to - from) * k)
+          if (k < 1) running[side] = requestAnimationFrame(step)
+        }
+        running[side] = requestAnimationFrame(step)
+      }
       const brace = (side, on) => {
         if (crowded[side] === on) return
         const fig = figs[side]
-        const img = fig.querySelector(".hub__pose")
-        if (on && !(img.complete && img.naturalWidth)) return // not loaded yet: next move
+        if (on && ![...fig.querySelectorAll(".hub__pose")].every((i) => i.complete && i.naturalWidth)) return // not loaded yet: next move
         crowded[side] = on
         if (clips[side]) clips[side].freeze(on)
-        clearTimeout(timers[side])
-        if (SMEAR && !still.matches) {
-          fig.classList.add("is-swapping")
-          void fig.offsetWidth // start the fade from the current state
-          timers[side] = setTimeout(() => fig.classList.remove("is-swapping"), SWAP + 20)
-        }
-        if (on) {
-          fig.dataset.pose = "hold"
-          lean(side, s)
-        } else {
-          delete fig.dataset.pose
-          fig.style.removeProperty("--lean")
-        }
+        if (on) lean(side, s)
+        else fig.style.removeProperty("--lean")
+        swap(side, on ? 1 : 0)
       }
       // Braced, the figure leans on the seam itself: its hands (the actor's
       // right edge, the engineer's left) move to where the seam is now.
       const lean = (side, n) => {
-        const img = figs[side].querySelector(".hub__pose")
-        const was = parseFloat(img.style.translate) || 0
-        const r = img.getBoundingClientRect()
+        const wrap = figs[side].querySelector(".hub__brace")
+        const was = parseFloat(wrap.style.translate) || 0
+        const r = wrap.querySelector(".hub__pose:not(.hub__pose--smear)").getBoundingClientRect()
         const seam = split.getBoundingClientRect().left + (n / 100) * split.clientWidth
         const x = (was + seam - (side === "actor" ? r.right : r.left)).toFixed(1) + "px"
-        img.style.translate = x
-        figs[side].style.setProperty("--lean", figs[side].dataset.pose === "hold" ? x : "0px") // the shadow follows
+        wrap.style.translate = x
+        figs[side].style.setProperty("--lean", x) // the shadow follows
       }
       onSeam = (n) => {
         brace("actor", n < 35)
