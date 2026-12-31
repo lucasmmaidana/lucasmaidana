@@ -26,7 +26,7 @@
     />
     <link rel="stylesheet" href="/styles.css?v=99e07831" />
     <link rel="stylesheet" href="/ig/ig.css?v=3544e9e2" />
-    <link rel="stylesheet" href="/ig/hub.css?v=a725c098" />
+    <link rel="stylesheet" href="/ig/hub.css?v=1afdc228" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-8P429N2KL8"></script>
@@ -62,7 +62,7 @@
           </span>
           <span class="hub__figure" style="aspect-ratio: 382 / 560; --dx: 10.1%">
             <img src="/img/hub/actor.webp?v=e06526b2" alt="" width="382" height="560" fetchpriority="high" />
-            <canvas width="382" height="560" data-side="actor" data-clip="/video/hub-actor.mp4?v=785bf912" data-variant="/video/hub-actor-prank.mp4?v=fc595007"></canvas>
+            <canvas width="382" height="560" data-side="actor" data-clip="/video/hub-actor.mp4?v=785bf912" data-variants='{"prank":"/video/hub-actor-prank.mp4?v=fc595007","spot":"/video/hub-actor-spot.mp4?v=2fbb6759"}'></canvas>
           </span>
         </a>
         <a class="hub__half hub__half--eng" href="https://www.lucasmaidana.me/" data-side="eng">
@@ -70,9 +70,9 @@
             <span class="hub__title">Engineer</span>
             <span class="hub__sub">Frontend, projects and resume</span>
           </span>
-          <span class="hub__figure" style="aspect-ratio: 304 / 560; --dx: -4.7%">
-            <img src="/img/hub/eng.webp?v=7fc627ad" alt="" width="304" height="560" fetchpriority="high" />
-            <canvas width="304" height="560" data-side="eng" data-clip="/video/hub-eng.mp4?v=3c2561a0" data-variant="/video/hub-eng-prank.mp4?v=088071ca"></canvas>
+          <span class="hub__figure" style="aspect-ratio: 304 / 560; --dx: -4.9%">
+            <img src="/img/hub/eng.webp?v=7969cdc6" alt="" width="304" height="560" fetchpriority="high" />
+            <canvas width="304" height="560" data-side="eng" data-clip="/video/hub-eng.mp4?v=8aa92f0f" data-variants='{"prank":"/video/hub-eng-prank.mp4?v=6adfacdb","spot":"/video/hub-eng-spot.mp4?v=7ac1b681"}'></canvas>
           </span>
         </a>
         <span class="hub__knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></span>
@@ -325,23 +325,25 @@
           if (cur !== main || held) return
           e.isIntersecting ? main.play().catch(() => {}) : main.pause()
         }).observe(split)
-        let variant = null
+        const sources = JSON.parse(canvas.dataset.variants || "{}")
+        const variants = {}
         clips[canvas.dataset.side] = {
           live: () => main.readyState >= 2,
-          // Fetch the variant ahead of time, so it starts at once.
-          preload: () => {
-            if (variant) return
-            variant = make()
-            variant.preload = "auto"
-            variant.src = canvas.dataset.variant
+          // Fetch a variant ahead of time, so it starts at once.
+          preload: (name) => {
+            if (variants[name]) return
+            variants[name] = make()
+            variants[name].preload = "auto"
+            variants[name].src = sources[name]
           },
-          ready: () => variant && variant.readyState >= 3,
+          ready: (name) => variants[name] && variants[name].readyState >= 3,
           // Resolves once the loop is back on its first frame, held there.
           wrap: () => new Promise((done) => (onWrap = done)),
           // Plays the variant; resolves when it starts. The loop takes over
           // from its first frame when the variant ends.
-          variant: () =>
+          variant: (name) =>
             new Promise((started) => {
+              const variant = variants[name]
               variant.currentTime = 0
               variant.addEventListener("playing", () => ((cur = variant), started()), { once: true })
               const back = () => {
@@ -441,20 +443,56 @@
         }
         requestAnimationFrame(frame)
       }
+      // The actor's comeback: he snaps his fingers, the lights go out on the
+      // engineer's side and a spotlight catches him; he waves, embarrassed,
+      // bows, and the lights come back. Drawn over the engineer's half.
+      const spotlight = (dur) => {
+        const host = halves.eng
+        const R = host.getBoundingClientRect()
+        const F = E.fig.getBoundingClientRect()
+        const x = F.left - R.left + F.width * 0.5
+        const y = F.top - R.top + F.height * 0.55
+        const el = document.createElement("span")
+        el.className = "hub__spot"
+        el.setAttribute("aria-hidden", "true")
+        el.style.setProperty("--x", x + "px")
+        el.style.setProperty("--y", y + "px")
+        el.style.setProperty("--rx", F.width * 0.62 + "px")
+        el.style.setProperty("--ry", F.height * 0.62 + "px")
+        host.appendChild(el)
+        requestAnimationFrame(() => el.classList.add("is-on"))
+        setTimeout(() => {
+          el.classList.remove("is-on")
+          setTimeout(() => el.remove(), 600)
+        }, dur)
+      }
+      // Each prank: who goes first, when the other starts and when the
+      // effect fires (seconds after the first one starts), and the effect.
+      const PRANKS = [
+        // The engineer hits Enter 4.4 s in; the actor looks up as the digits come.
+        { name: "prank", first: "eng", then: 3.2, at: 4.4, fx: rain },
+        // The actor snaps 2.5 s in; the engineer jumps as the lights go out
+        // and the spotlight stays until his bow is over.
+        { name: "spot", first: "actor", then: 1.2, at: 2.5, fx: () => spotlight(6600) },
+      ]
       let pranking = false
+      let turn = 0
       const prank = async () => {
         const a = clips.actor
         const e = clips.eng
         if (!a || !e || !a.live() || !e.live()) return false
-        a.preload()
-        e.preload()
-        if (pranking || !a.ready() || !e.ready() || leaving || start || !onScreen || document.hidden) return false
+        // Only the next prank's videos are fetched, when it is due.
+        const p = PRANKS[turn % PRANKS.length]
+        a.preload(p.name)
+        e.preload(p.name)
+        if (pranking || !a.ready(p.name) || !e.ready(p.name) || leaving || start || !onScreen || document.hidden) return false
         pranking = true
+        turn++
+        const [one, two] = p.first === "eng" ? [e, a] : [a, e]
         await Promise.all([a.wrap(), e.wrap()])
-        await e.variant()
-        // He hits Enter 4.4 s in; the actor looks up just as the digits come.
-        setTimeout(() => a.variant(), 3200)
-        setTimeout(rain, 4400)
+        await one.variant(p.name)
+        setTimeout(() => two.variant(p.name), p.then * 1000)
+        setTimeout(p.fx, p.at * 1000)
         setTimeout(() => (pranking = false), 10000)
         return true
       }
