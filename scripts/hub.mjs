@@ -24,8 +24,8 @@ const MAIN = "https://www.lucasmaidana.me"
 // dx: how far to shift the figure sideways, in % of its own width, so the
 // body (not the whole picture, laptop included) sits in the middle.
 const FIGURES = {
-  actor: { still: "/img/hub/actor.webp", w: 340, h: 560, dx: 17.5, clip: "/video/hub-actor.mp4" },
-  eng: { still: "/img/hub/eng.webp", w: 258, h: 560, dx: -13, clip: "/video/hub-eng.mp4" },
+  actor: { still: "/img/hub/actor.webp", w: 382, h: 560, dx: 10.1, clip: "/video/hub-actor.mp4", variant: "/video/hub-actor-prank.mp4" },
+  eng: { still: "/img/hub/eng.webp", w: 304, h: 560, dx: -4.7, clip: "/video/hub-eng.mp4", variant: "/video/hub-eng-prank.mp4" },
 }
 
 const FLAG_AR = `<svg class="ig__flag" viewBox="0 0 36 26" aria-hidden="true" focusable="false"><clipPath id="flag-ar"><rect width="36" height="26" rx="4"/></clipPath><g clip-path="url(#flag-ar)"><rect width="36" height="26" fill="#74acdf"/><rect y="8.67" width="36" height="8.67" fill="#fff"/><circle cx="18" cy="13" r="2.6" fill="#f6b40e" stroke="#85340a" stroke-width=".5"/></g></svg>`
@@ -67,7 +67,7 @@ const half = (side, c) => {
           </span>
           <span class="hub__figure" style="aspect-ratio: ${f.w} / ${f.h}${f.dx ? `; --dx: ${f.dx}%` : ""}">
             <img src="${IMG(f.still)}" alt="" width="${f.w}" height="${f.h}" fetchpriority="high" />${
-              f.clip ? `\n            <canvas width="${f.w}" height="${f.h}" data-clip="${IMG(f.clip)}"></canvas>` : ""
+              f.clip ? `\n            <canvas width="${f.w}" height="${f.h}" data-side="${side}" data-clip="${IMG(f.clip)}"${f.variant ? ` data-variant="${IMG(f.variant)}"` : ""}></canvas>` : ""
             }
           </span>
         </a>`
@@ -302,6 +302,9 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
       // Animated figures: the MP4 carries colour on top and alpha below; WebGL
       // puts them back together on a transparent canvas. Until the first frame
       // is drawn (or without WebGL, or with reduced motion) the still shows.
+      // Each canvas plays its loop and, now and then, a one-off variant that
+      // starts and ends on the loop's first frame (see the prank below).
+      const clips = {}
       const playClip = (canvas) => {
         const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true })
         if (!gl) return
@@ -324,40 +327,88 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
         ;[gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE))
         ;[gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR))
-        const video = document.createElement("video")
-        video.muted = true
-        video.loop = true
-        video.playsInline = true
-        video.setAttribute("playsinline", "")
-        video.setAttribute("aria-hidden", "true")
-        video.className = "hub__clip-src"
-        canvas.after(video)
+        const make = () => {
+          const video = document.createElement("video")
+          video.muted = true
+          video.playsInline = true
+          video.setAttribute("playsinline", "")
+          video.setAttribute("aria-hidden", "true")
+          video.className = "hub__clip-src"
+          canvas.after(video)
+          return video
+        }
+        const main = make()
+        main.loop = true
         // The still (the loop's first frame) loads first, so there is always
         // a figure on screen; the video starts downloading once it is in.
         const img = canvas.parentElement.querySelector("img")
-        const load = () => (video.src = canvas.dataset.clip)
+        const load = () => (main.src = canvas.dataset.clip)
         if (img.complete) load()
         else {
           img.addEventListener("load", load, { once: true })
           img.addEventListener("error", load, { once: true })
         }
+        let cur = main // the video being drawn
+        let last = 0
+        let onWrap = null
+        let held = false // the loop waits on its first frame for a variant
         const draw = () => {
-          if (video.readyState >= 2) {
-            if (canvas.width !== video.videoWidth) {
-              canvas.width = video.videoWidth
-              canvas.height = video.videoHeight / 2
+          // The loop wrapped: hold it on its first frame for whoever waits.
+          if (cur === main && onWrap && main.currentTime < last - 0.5) {
+            main.pause()
+            main.currentTime = 0
+            held = true
+            const f = onWrap
+            onWrap = null
+            f()
+          }
+          last = main.currentTime
+          if (cur.readyState >= 2) {
+            if (canvas.width !== cur.videoWidth) {
+              canvas.width = cur.videoWidth
+              canvas.height = cur.videoHeight / 2
               gl.viewport(0, 0, canvas.width, canvas.height)
             }
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video)
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, cur)
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
             canvas.parentElement.classList.add("is-live")
           }
-          if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(draw)
-          else requestAnimationFrame(draw)
+          requestAnimationFrame(draw)
         }
-        video.addEventListener("playing", draw, { once: true })
+        main.addEventListener("playing", draw, { once: true })
         // Play only while the split is on screen.
-        new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause())).observe(split)
+        new IntersectionObserver(([e]) => {
+          if (cur !== main || held) return
+          e.isIntersecting ? main.play().catch(() => {}) : main.pause()
+        }).observe(split)
+        let variant = null
+        clips[canvas.dataset.side] = {
+          live: () => main.readyState >= 2,
+          // Fetch the variant ahead of time, so it starts at once.
+          preload: () => {
+            if (variant) return
+            variant = make()
+            variant.preload = "auto"
+            variant.src = canvas.dataset.variant
+          },
+          ready: () => variant && variant.readyState >= 3,
+          // Resolves once the loop is back on its first frame, held there.
+          wrap: () => new Promise((done) => (onWrap = done)),
+          // Plays the variant; resolves when it starts. The loop takes over
+          // from its first frame when the variant ends.
+          variant: () =>
+            new Promise((started) => {
+              variant.currentTime = 0
+              variant.addEventListener("playing", () => ((cur = variant), started()), { once: true })
+              const back = () => {
+                cur = main
+                held = false
+                main.play().catch(() => {})
+              }
+              variant.addEventListener("ended", back, { once: true })
+              variant.play().catch(() => (back(), started()))
+            }),
+        }
       }
       if (!still.matches) split.querySelectorAll("canvas[data-clip]").forEach(playClip)
 
@@ -382,6 +433,89 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         nudge()
         setInterval(nudge, 5000)
       }, 2200)
+
+      // Now and then the engineer plays a prank: he types something with a
+      // grin and hits Enter, and zeros and ones rain on the actor, who
+      // covers his head. Both loops first wait on their first frame, so the
+      // variants start and hand back without a jump. The digits are drawn
+      // here, on a canvas inside the actor's half. Not with reduced motion
+      // (no clips then), off screen, in a background tab or mid-drag.
+      const rain = () => {
+        const host = halves.actor
+        const c = document.createElement("canvas")
+        c.className = "hub__rain"
+        c.setAttribute("aria-hidden", "true")
+        host.appendChild(c)
+        const R = host.getBoundingClientRect()
+        const F = A.fig.getBoundingClientRect()
+        const dpr = Math.min(2, devicePixelRatio || 1)
+        c.width = R.width * dpr
+        c.height = R.height * dpr
+        const ctx = c.getContext("2d")
+        ctx.scale(dpr, dpr)
+        const size = Math.max(15, F.height * 0.07)
+        ctx.font = "700 " + size + "px ui-monospace, SFMono-Regular, Menlo, monospace"
+        ctx.textAlign = "center"
+        ctx.fillStyle = "#5eead4"
+        ctx.shadowColor = "rgb(94 234 212 / 0.8)"
+        ctx.shadowBlur = size * 0.4
+        // The head, where the digits land (the actor ducks, so a little lower too).
+        const hx = F.left - R.left + F.width * 0.4
+        const hw = F.width * 0.17
+        const top = F.top - R.top + F.height * 0.03
+        const ps = []
+        const t0 = performance.now()
+        let last = t0
+        const frame = (now) => {
+          const dt = Math.min(0.05, (now - last) / 1000)
+          const t = (now - t0) / 1000
+          last = now
+          if (t < 2.6) {
+            for (let k = Math.round(dt * 40 * (0.5 + Math.random())); k > 0; k--) {
+              ps.push({ x: hx + (Math.random() * 2 - 1) * hw, y: -size * (1 + Math.random() * 3), vx: 0, vy: 200 + Math.random() * 250, d: Math.random() < 0.5 ? "0" : "1", hy: top + F.height * Math.random() * 0.1, hit: false, life: 1 })
+            }
+          }
+          ctx.clearRect(0, 0, R.width, R.height)
+          for (const p of ps) {
+            p.vy += 1500 * dt
+            p.x += p.vx * dt
+            p.y += p.vy * dt
+            if (!p.hit && p.y >= p.hy) {
+              p.hit = true
+              p.y = p.hy
+              p.vy = -p.vy * (0.25 + Math.random() * 0.2)
+              p.vx = (p.x < hx ? -1 : 1) * (60 + Math.random() * 200)
+            }
+            if (p.hit) p.life -= dt * 1.6
+            if (p.life > 0) {
+              ctx.globalAlpha = p.life
+              ctx.fillText(p.d, p.x, p.y)
+            }
+          }
+          if (t < 2.6 || ps.some((p) => p.life > 0)) requestAnimationFrame(frame)
+          else c.remove()
+        }
+        requestAnimationFrame(frame)
+      }
+      let pranking = false
+      const prank = async () => {
+        const a = clips.actor
+        const e = clips.eng
+        if (!a || !e || !a.live() || !e.live()) return false
+        a.preload()
+        e.preload()
+        if (pranking || !a.ready() || !e.ready() || leaving || start || !onScreen || document.hidden) return false
+        pranking = true
+        await Promise.all([a.wrap(), e.wrap()])
+        await e.variant()
+        // He hits Enter 4.4 s in; the actor looks up just as the digits come.
+        setTimeout(() => a.variant(), 3200)
+        setTimeout(rain, 4400)
+        setTimeout(() => (pranking = false), 10000)
+        return true
+      }
+      const tryPrank = async () => setTimeout(tryPrank, (await prank()) ? 40000 : 4000)
+      setTimeout(tryPrank, 12000)
 
       // Coming back with the Back button shows the split again, not a full half.
       addEventListener("pageshow", (e) => {
