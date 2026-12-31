@@ -213,11 +213,26 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    linear-gradient(to bottom, rgb(255 244 214 / 0.16), rgb(255 244 214 / 0.04) var(--y), transparent var(--y)) calc(var(--x) - var(--rx) * 0.5) 0 / var(--rx) 100% no-repeat,
-    radial-gradient(var(--rx) var(--ry) at var(--x) var(--y), rgb(255 244 214 / 0.08), transparent 70%, rgb(0 0 0 / 0.82) 100%);
+  background: radial-gradient(var(--rx) var(--ry) at var(--x) var(--y), rgb(255 244 214 / 0.1), transparent 70%, rgb(0 0 0 / 0.82) 100%);
   opacity: 0;
   transition: opacity 0.6s ease-out;
+}
+/* The beam: a cone from above the top edge down to his feet, soft at the
+   sides (a conic gradient) and fading as it falls (a mask). */
+.hub__spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(
+    from calc(180deg - var(--a)) at var(--x) -2.5rem,
+    transparent 0deg,
+    rgb(255 244 214 / 0.2) calc(var(--a) * 0.45),
+    rgb(255 244 214 / 0.2) calc(var(--a) * 1.55),
+    transparent calc(var(--a) * 2),
+    transparent 360deg
+  );
+  -webkit-mask-image: linear-gradient(#000, rgb(0 0 0 / 0.35) var(--feet), transparent calc(var(--feet) + 2rem));
+  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.35) var(--feet), transparent calc(var(--feet) + 2rem));
 }
 .hub__spot.is-on {
   opacity: 1;

@@ -26,7 +26,7 @@
     />
     <link rel="stylesheet" href="/styles.css?v=99e07831" />
     <link rel="stylesheet" href="/ig/ig.css?v=3544e9e2" />
-    <link rel="stylesheet" href="/ig/hub.css?v=1afdc228" />
+    <link rel="stylesheet" href="/ig/hub.css?v=0940502c" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-8P429N2KL8"></script>
@@ -459,6 +459,10 @@
         el.style.setProperty("--y", y + "px")
         el.style.setProperty("--rx", F.width * 0.62 + "px")
         el.style.setProperty("--ry", F.height * 0.62 + "px")
+        // The beam's half-angle: as wide as the pool of light at his feet.
+        const feet = F.bottom - R.top
+        el.style.setProperty("--feet", feet + "px")
+        el.style.setProperty("--a", (Math.atan((F.width * 0.62) / (feet + 40)) * 180) / Math.PI + "deg")
         host.appendChild(el)
         requestAnimationFrame(() => el.classList.add("is-on"))
         setTimeout(() => {

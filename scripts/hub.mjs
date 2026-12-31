@@ -515,6 +515,10 @@ ${SOCIAL.map((l) => `        <li><a href="${l.href}" target="_blank" rel="noopen
         el.style.setProperty("--y", y + "px")
         el.style.setProperty("--rx", F.width * 0.62 + "px")
         el.style.setProperty("--ry", F.height * 0.62 + "px")
+        // The beam's half-angle: as wide as the pool of light at his feet.
+        const feet = F.bottom - R.top
+        el.style.setProperty("--feet", feet + "px")
+        el.style.setProperty("--a", (Math.atan((F.width * 0.62) / (feet + 40)) * 180) / Math.PI + "deg")
         host.appendChild(el)
         requestAnimationFrame(() => el.classList.add("is-on"))
         setTimeout(() => {
