@@ -29,7 +29,7 @@ const FIGURES = {
     // braced against the wall. Placement from scripts/memoji-pose.py.
     poses: { blur: { left: 24.15, top: 10.17, width: 61.78, height: 88.93 }, hold: { left: -0.68, top: 14.15, width: 71.73, height: 85.0 } }, clip: "/video/hub-actor.mp4", variants: { prank: "/video/hub-actor-prank.mp4", spot: "/video/hub-actor-spot.mp4" } },
   eng: { still: "/img/hub/eng.webp", w: 304, h: 560, dx: -4.9,
-    poses: { blur: { left: 3.69, top: 3.04, width: 83.55, height: 96.25 }, hold: { left: 4.37, top: 5.49, width: 92.76, height: 93.93 } }, clip: "/video/hub-eng.mp4", variants: { prank: "/video/hub-eng-prank.mp4", spot: "/video/hub-eng-spot.mp4" } },
+    poses: { blur: { left: 3.69, top: 3.04, width: 83.55, height: 96.25 }, hold: { left: 4.39, top: 5.54, width: 92.76, height: 93.75 } }, clip: "/video/hub-eng.mp4", variants: { prank: "/video/hub-eng-prank.mp4", spot: "/video/hub-eng-spot.mp4" } },
 }
 
 const FLAG_AR = `<svg class="ig__flag" viewBox="0 0 36 26" aria-hidden="true" focusable="false"><clipPath id="flag-ar"><rect width="36" height="26" rx="4"/></clipPath><g clip-path="url(#flag-ar)"><rect width="36" height="26" fill="#74acdf"/><rect y="8.67" width="36" height="8.67" fill="#fff"/><circle cx="18" cy="13" r="2.6" fill="#f6b40e" stroke="#85340a" stroke-width=".5"/></g></svg>`
